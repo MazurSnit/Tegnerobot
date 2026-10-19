@@ -1,0 +1,15 @@
+
+TYPE
+	AXIS : 
+		(
+		X_AXIS,
+		Y_AXIS,
+		GOTO_X,
+		GOTO_Y,
+		GOTO_Z,
+		NEXT_POINT,
+		Z_PAPER_AIR,
+		Z_AXIS,
+		NO_AXIS
+		);
+END_TYPE

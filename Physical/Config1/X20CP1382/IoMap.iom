@@ -1,0 +1,16 @@
+VAR_CONFIG
+	::Program:Q_Disable_X AT %QX."X3".DigitalOutput01;
+	::Program:Q_Disable_Z AT %QX."X3".DigitalOutput03;
+	::Program:Q_Dir_Z AT %QX."X3".DigitalOutput07;
+	::Program:Q_Dir_Y AT %QX."X3".DigitalOutput09;
+	::Program:Q_Dir_X AT %QX."X3".DigitalOutput11;
+	::Program:Q_Disable_Y AT %QX."X3".DigitalOutput02;
+	::Program:Q_Enable_Sharpner AT %QX."X3".DigitalOutput06;
+	::Program:Q_Move_Z AT %QX."X3".DigitalOutput08;
+	::Program:Q_Move_Y AT %QX."X3".DigitalOutput10;
+	::Program:Q_Move_X AT %QX."X3".DigitalOutput12;
+	::Program:I_EndStop_Pen AT %IX."X1".DigitalInput01;
+	::Program:I_Endstop_Z AT %IX."X1".DigitalInput03;
+	::Program:I_Endstop_Y AT %IX."X1".DigitalInput02;
+	::Program:I_Endstop_X AT %IX."X1".DigitalInput04;
+END_VAR
