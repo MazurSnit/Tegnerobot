@@ -1,15 +1,10 @@
 
 TYPE
 	AXIS : 
-		(
-		X_AXIS,
-		Y_AXIS,
-		GOTO_X,
-		GOTO_Y,
-		GOTO_Z,
-		NEXT_POINT,
-		Z_PAPER_AIR,
-		Z_AXIS,
+		( (*What axis are we operating on*)
+		X_AXIS, (*Operating on X-axis*)
+		Y_AXIS, (*Operating on Y-axis*)
+		Z_AXIS, (*Operating on Z-axis*)
 		NO_AXIS
 		);
 END_TYPE

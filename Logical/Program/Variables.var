@@ -1,33 +1,58 @@
 VAR
 	axis : AXIS;
-	Q_Move_X : BOOL; (*Toggel this variable False->True to make the X axis move 1 step*)
+END_VAR
+(*Directions*)
+VAR
 	Q_Dir_X : BOOL; (*Set The direction of the X axis. True means away from endstop, FALSE is towards endstop*)
+	Q_Dir_Y : BOOL; (*Set The direction of the Y axis. True means away from endstop, FALSE is towards endstop*)
+	Q_Dir_Z : BOOL; (*Set The direction of the Z axis. True means away from endstop, FALSE is towards endstop*)
+END_VAR
+(*Disable axis*)
+VAR
 	Q_Disable_X : BOOL; (*If True all moves send to X axis is ignored*)
-	Q_Move_Z : BOOL; (*Toggel this variable False->True to make the Z axis move 1 step*)
 	Q_Disable_Y : BOOL; (*If True all moves send to Y axis is ignored*)
 	Q_Disable_Z : BOOL; (*If True all moves send to Z axis is ignored*)
-	Q_Enable_Sharpner : BOOL; (*Start The Sharpner when True*)
-	Q_Dir_Z : BOOL; (*Set The direction of the Z axis. True means away from endstop, FALSE is towards endstop*)
-	Q_Move_Y : BOOL; (*Toggel this variable False->True to make the Y axis move 1 step*)
-	I_Endstop_Z : BOOL; (*The End stop of the Z axis is NC - mening default true, and only false when triggered*)
-	I_Endstop_Y : BOOL; (*The End stop of the Y axis is NC - mening default true, and only false when triggered*)
-	I_Endstop_X : BOOL; (*The End stop of the X axis is NC - mening default true, and only false when triggered*)
-	I_EndStop_Pen : BOOL; (*The End stop of the pen is NC - mening default true, and only false when triggered*)
-	isHoming : BOOL;
-	Q_Dir_Y : BOOL; (*Set The direction of the Y axis. True means away from endstop, FALSE is towards endstop*)
-	amount : INT := 30;
-	POS_Y : INT; (*Blyant position Y*)
-	POS_X : INT; (*Blyant position X*)
-	POS_Z : INT; (*Blyant position Z*)
-	pointIndex : INT;
+END_VAR
+(*Move step*)
+VAR
 	moves : INT;
-	POINTS_X : ARRAY[0..4] OF INT := [0,2(17000),2(0)]; (*Firkant X-koordinater*)
-	POINTS_Y : ARRAY[0..4] OF INT := [2(0),2(17000),0]; (*Firkant Y-koordinater*)
-	POINTS_Z : ARRAY[0..4] OF INT := [0,4(250)]; (*Firkant Y-koordinater*)
-	timer : TON;
-	TARGET_X : INT; (*Næste Y-koordinat*)
-	TARGET_Y : INT; (*Næste X-koordinat*)
-	TARGET_Z : INT; (*Næste Z-koordinat*)
-	GO : BOOL := FALSE;
-	isPenUp : BOOL;
+	Q_Move_X : BOOL; (*Toggel this variable False->True to make the X axis move 1 step*)
+	Q_Move_Z : BOOL; (*Toggel this variable False->True to make the Z axis move 1 step*)
+	Q_Move_Y : BOOL; (*Toggel this variable False->True to make the Y axis move 1 step*)
+END_VAR
+(*Timer & sharpener*)
+VAR
+	timer : TON; (*Timer for sharpener*)
+	Q_Enable_Sharpner : BOOL; (*Start The Sharpner when True*)
+END_VAR
+(*Endstop*)
+VAR
+	I_Endstop_X : BOOL; (*The End stop of the X axis is NC (Default true, and only false when triggered)*)
+	I_Endstop_Y : BOOL; (*The End stop of the Y axis is NC  (Default true, and only false when triggered)*)
+	I_Endstop_Z : BOOL; (*The End stop of the Z axis is NC  (Default true, and only false when triggered)*)
+	I_EndStop_Pen : BOOL; (*The End stop of the pen is NC     (Default true, and only false when triggered)*)
+	isHoming : BOOL;
+	isHomingDone : BOOL; (*TRUE when X and Y have finished homing*)
+END_VAR
+(*Read syntax*)
+VAR
+	penAction : STRING[1]; (*Pen action: U / D*)
+	commaPos : INT; (*Position of ',' in syntaxSeq*)
+	barPos : INT; (*Position of '|' in syntaxSeq*)
+	syntaxSeq : STRING[80]; (*Syntax sequence*)
+END_VAR
+(*Pen information*)
+VAR
+	posX : INT; (*Pen current position X*)
+	posY : INT; (*Pen current position Y*)
+	isPenUp : BOOL; (*Check: Is the pen up?*)
+END_VAR
+VAR CONSTANT
+	penSteps : INT := 200; (*Steps fra over papiret til på papiret*)
+	stepsPerPixel : INT := 100; (*Steps per pixel*)
+END_VAR
+(*Target information*)
+VAR
+	targetPosX : INT; (*Pen target position X*)
+	targetPosY : INT; (*Pen target position Y*)
 END_VAR

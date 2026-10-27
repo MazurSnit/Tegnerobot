@@ -1,7 +1,5 @@
-# Automation Studio - genereres automatisk ved build, skal ikke i git
 Temp/
 Binaries/
 Diagnosis/
-
-# Personlige indstillinger (forskellige for hver person i gruppen)
+*.isopen
 *.set

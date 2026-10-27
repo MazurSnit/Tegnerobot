@@ -1,17 +1,27 @@
 
 PROGRAM _INIT
 	
+	(*	----------   START CONDITIONS   ----------	*)
+	
+	(*	Always start with homing sequence, before we do anything else.
+			- Start with the Z-axis (Move pen fully up, so we don't collide with the sharpener
+			- We dont know how many moves to move yet
+			- We are homing
+			- We are not done homing															*)
+	
 	axis := Z_AXIS; 	
 	moves := 0; 		
 	isHoming := TRUE; 
-	
-	(* Startbetingelser: Hvilken akse starter vi med, nulstiller moves og sætter søgning til sand. *)
+	isHomingDone := FALSE;
 	
 END_PROGRAM
 
 PROGRAM _CYCLIC
 	
-	(* Alle endestop er NC (Normally closed). DVS. at den i normal tilstand er True. Når de aktiveres er de False *)
+	(*	----------   SAFETY STOP   ----------	*)
+	
+	(*	All endstops are NC (Normally closed = TRUE when no input). This means IF they are FALSE, the endstop is engaged. 
+		IF the endstop is engaged, then we shut off the axis, so nothing breaks.											*)
 	
 	IF(NOT I_Endstop_X)THEN
 		Q_Disable_X := TRUE;
@@ -23,270 +33,312 @@ PROGRAM _CYCLIC
 		Q_Disable_Z := TRUE;
 	END_IF
 	
-	(* Hvis XYZ-endestop er aktiveret, så slukkes XYZ-motor *)
 	
 
+	(*	----------   STATE MACHINE #1 FOR AXIS  ----------	*)
 	
-	
-	(* Tilstandsmaskine NR.1 ---- Lidt ala: IF axis = Z_AXIS THEN ... ELSIF axis = X_AXIS *)
+	(*	Basically a glorified IF statement. 
+		
+		IF axis = X_AXIS    -->   Run code in X_AXIS block.
+		IF axis = Y_AXIS    -->   Run code in Y_AXIS block.
+		IF axis = Z_AXIS    -->   Run code in Z_AXIS block.
+		IF axis = NO_AXIS   -->   Run code in NO_AXIS block.	*)
 	
 	CASE(axis) OF 		
-		
+	
 		Z_AXIS:
+			(*	---   Z-HOMING SEQUENCE   ---	*)
+			(*	If isHoming = TRUE   -->   Define direction, so we move towards the endstop.
+				Add negative moves, as we move towards endstop.  								*)
+			
 			IF isHoming THEN
 				Q_Dir_Z := FALSE; 
 				moves := -100;
 			END_IF
+				
 			
-			(* Hvis vi søger mod stop med isHoming, så sættes retning til false (Mod stop) og tælleren sættes til -100. *)
-			
+			(*	---   Z-END STOP SEQUENCE   ---	*)
+			(*	IF Z-ENDSTOP is engaged  -->   Stop homing, enable axis again (Was disabled in safety), add 100 moves. *)
 			
 			IF(NOT I_Endstop_Z) THEN
 				isHoming := FALSE;
 				Q_Disable_Z:= FALSE;
 				moves := 100; 
 				 		
-			(* Hvis endestop er trykket, sættes isHoming til FALSE (Da vi har fundet endestoppet). 
-			   Motoren aktiveres (Da den er blevet slukket af sikkerhedstjek) og sætter move til 100, så endstop ikke er aktiveret. *)
+
+			(*	---  Z-AXIS: MOVES = 0   ---	*)
+			(*	IF Homing is NOT done   -->   We need to home X-axis
+				IF Homing is done 	    -->   Calculate next X position and change to X-axis   *)
 				
-				
-			ELSIF moves = 0 THEN 		
-				isHoming := TRUE;
-				axis := X_AXIS;
+			ELSIF moves = 0 THEN
+				IF isHomingDone THEN
+					moves := (targetPosX - posX) * stepsPerPixel;
+					posX := targetPosX;
+					axis := X_AXIS;
+				ELSE
+					isHoming := TRUE;
+					axis := X_AXIS;
+				END_IF
 			END_IF
-		
-			(* Hvis moves er 0, er tilbagekørslen færdig. Det er vigtigt at moves aldrig er 0 under søgningen!
-			   isHoming gøres klar til næste akse, som bliver indstillet. *)
-		
+
+
 			
 		X_AXIS:
+			(*	---   X-HOMING SEQUENCE   ---	*)
+			(*	If isHoming = TRUE   -->   Define direction, so we move towards the endstop.
+				Add negative moves, as we move towards endstop.  								*)
+			
 			IF isHoming THEN		
 				Q_Dir_X := FALSE;
 				moves := -100;
 			END_IF
 			
-			(* Hvis vi søger mod stop med isHoming, så sættes retning til false (Mod stop) og tælleren sættes til -100. *)
-			
+
+			(*	---   X-END STOP SEQUENCE   ---	*)
+			(*	IF X-ENDSTOP is engaged  -->   Stop homing, enable axis again (Was disabled in safety), add 9000 moves.
+				9000 moves is our new Y = 0, defined when homing is done.  *)
 			
 			IF(NOT I_Endstop_X) THEN
 				isHoming := FALSE;
 				Q_Disable_X:= FALSE;
 				moves := 9000;
 				
-			(* Hvis endestop er trykket, sættes isHoming til FALSE (Da vi har fundet endestoppet). 
-				Motoren aktiveres (Da den er blevet slukket af sikkerhedstjek) og move sættes til 9000, som er vores X_min. *)
-				
-				
+	
+			(*	---  X-AXIS: MOVES = 0   --- *)
+			(*	IF Homing is NOT done   -->   We need to home Y-axis
+				IF Homing is done 	    -->   Calculate next Y position and change to Y-axis   *)
+			
 			ELSIF moves = 0 THEN
-				isHoming := TRUE;
-				axis := Y_AXIS;	
+				IF isHomingDone THEN
+					moves := (targetPosY - posY) * stepsPerPixel;
+					posY := targetPosY;
+					axis := Y_AXIS;
+				ELSE
+					isHoming := TRUE;
+					axis := Y_AXIS;
+				END_IF
 			END_IF
 			
-			(* Hvis moves er 0, er tilbagekørslen færdig. Det er vigtigt at moves aldrig er 0 under søgningen!
-			   isHoming gøres klar til næste akse, som bliver indstillet. *)
 		
 		
 		Y_AXIS:
+			(*	---   Y-HOMING SEQUENCE   ---	*)
+			(*	If isHoming = TRUE   -->   Define direction, so we move towards the endstop.
+				Add negative moves, as we move towards endstop.  								*)
+			
 			IF isHoming THEN
 				Q_Dir_Y := FALSE;
 				moves := -100;
 			END_IF
 			
-			(* Hvis vi søger mod stop med isHoming, så sættes retning til false (Mod stop) og tælleren sættes til -100. *)
+			
+			(*	---   Y-END STOP SEQUENCE   ---	*)
+			(*	IF X-ENDSTOP is engaged  -->   Stop homing, enable axis again (Was disabled in safety), add 9000 moves.
+				2000 moves is our new Y = 0. *)
 			
 			IF(NOT I_Endstop_Y) THEN 
 				isHoming := FALSE;
 				Q_Disable_Y:= FALSE;
 				moves := 2000;
 				
-			(* Hvis endestop er trykket, sættes isHoming til FALSE (Da vi har fundet endestoppet). 
-			   Motoren aktiveres (Da den er blevet slukket af sikkerhedstjek) og moves sættes til 2000, som er vores Y_min. *)
+			
+			(*	---  Y-AXIS: MOVES = 0   --- *)
+			(*	IF Homing is NOT done   -->   X & Y are now at starting positions: posX=0, posY=0.
+											  Move 8900 steps down on Z-axis, so the pen is just above the paper.
+											  Set this position to posZ=0 and define tagert positions.
+											  Start pencil sharpener
 				
-			ELSIF moves = 0 THEN		
-				isHoming := TRUE;
-				axis := Z_PAPER_AIR;	
-			END_IF
-			
-			(* Hvis moves er 0, er tilbagekørslen færdig. Det er vigtigt at moves aldrig er 0 under søgningen!
-			   isHoming gøres klar til næste akse, som bliver indstillet. *)
-		
-			
-		Z_PAPER_AIR:
-			IF isHoming THEN
-				Q_Dir_Z := FALSE;
-				moves := -100;
-			END_IF
-			
-			(* Hvis vi søger mod stop med isHoming, så sættes retning til false (Mod stop) og tælleren sættes til -100. *)
-			
-		
-			IF (NOT I_Endstop_Z) THEN
-				isHoming := FALSE;
-				Q_Disable_Z := FALSE;
-				moves := 9000;
-				
-			(* Hvis endestop er trykket, sættes isHoming til FALSE (Da vi har fundet endestoppet). 
-				Motoren aktiveres (Da den er blevet slukket af sikkerhedstjek) og move sættes til 9000, som er vores Z-højde lige over papiret. *)
-			
+				IF Homing is done   -->   Change axis to NO_AXIS and begin to draw.   *)
 				
 			ELSIF moves = 0 THEN
-				isHoming := TRUE;
-				axis := NO_AXIS;
-				POS_X := 0; 	
-				POS_Y := 0;
-				POS_Z := 0;
-				timer(IN := FALSE, PT:= T#3s); 
-				Q_Enable_Sharpner := TRUE;
+				IF isHomingDone THEN
+					axis := NO_AXIS;
+				ELSE
+					isHoming := FALSE;
+					isHomingDone := TRUE;
+					posX := 0;
+					posY := 0;
+					timer(IN := FALSE, PT := T#3s);
+					Q_Enable_Sharpner := TRUE;
+					moves := 8900;
+					axis := Z_AXIS;
+					isPenUp := TRUE;
+					targetPosX := 0;
+					targetPosY := 0;
+				END_IF
 			END_IF
 			
-			(*  Hvis moves er 0, er tilbagekørslen færdig. Det er vigtigt at moves aldrig er 0 under søgningen!
-			   isHoming sættes til NO_AXIS, da der ikke er flere akser. Vi indstiller vores XYZ koordinater så nuværende position bliver (0,0,0) *)
-			
-			(* Timer: 
-					  IN: (start/stop: tæller hvis true, stoppet hvis false) 
-					  PT: (Preset time: Hvor lang tid skal der tælles) 
-					  Q:  (Udgang: True når PT har talt færdigt) *)
 			
 			
 		NO_AXIS:
-			IF GO THEN
-				pointIndex := 0;           // Start fra første punkt
-				axis := NEXT_POINT;
-			END_IF
+			(*	---   NO_AXIS READ STRING   ---	*)
+			(*	Define penAction, commaPos and barPos from the string, if the syntax is complete segment (Includes a |).	*)
 			
-			(* Hvis GO er true, så sættes index = 0 og vi går til næste punkt *)
-			
-			
-			timer(IN:= TRUE); 
-			IF(timer.Q) THEN		
-				Q_Enable_Sharpner := FALSE;
-			END_IF
-			
-			(* Timeren startes og hvis den er afsluttet slukkes spidseren. *)
-		
-		
-		NEXT_POINT:                            // Hent næste punkt fra listen
-			IF pointIndex <= 4 THEN
-				TARGET_X := POINTS_X[pointIndex];
-				TARGET_Y := POINTS_Y[pointIndex];
-				TARGET_Z := POINTS_Z[pointIndex];
-				moves := TARGET_Z - POS_Z;      // Pen op/ned først
-				axis := GOTO_Z;
+			IF FIND(syntaxSeq, '|') > 0 THEN
+				penAction := LEFT(syntaxSeq, 1);
+				commaPos  := FIND(syntaxSeq, ',');
+				barPos    := FIND(syntaxSeq, '|');
 				
-			(* Hent næste punkt fra array, hvis index findes og find antal moves mellem Z-pos og Z-target. Start med at flytte Z-aksen. *)
+				(*	Target pos is defined with MID(string, length, start).
 				
-			ELSE                             
-				GO := FALSE;
-				axis := NO_AXIS;
-			END_IF
-			
-			(* Hvis ikke index findes, må vi være færdige. GO og AXIS nulstilles. *)
-			
-			
-		GOTO_Z:
-			IF moves = 0 THEN
-				POS_Z := TARGET_Z;              
+					X length: Comma pos -2 (Subtract action and comma pos)
+					X start: 2 (After action)
 				
-				axis := GOTO_X;
-				moves := TARGET_X - POS_X;      
-			END_IF
-			
-			(* Hvis moves er 0, så er vi færdige med at bevæge os. Den nye position indstilles og næste akse klargøres. *)
-			
-			
-		GOTO_X:                       
-			IF moves = 0 THEN
-				POS_X := TARGET_X;            
+					Y length: Bar pos - comma pos - 1
+					Y start: Comma + 1      								*)
 				
-				axis := GOTO_Y;
-				moves := TARGET_Y - POS_Y;
-			END_IF
-			
-			(* Hvis moves er 0, så er vi færdige med at bevæge os. Den nye position indstilles og næste akse klargøres. *)
+				targetPosX := STRING_TO_INT( MID(syntaxSeq, commaPos - 2, 2) );
+				targetPosY := STRING_TO_INT( MID(syntaxSeq, barPos - commaPos - 1, commaPos + 1) );
+				
+				(*	Clear out the string	*)
+				syntaxSeq := DELETE(syntaxSeq, barPos, 1);
 			
 
-		GOTO_Y:
-			IF moves = 0 THEN
-				POS_Y := TARGET_Y;              
+				(* Checks and corrects the height of the pen.  *)
+		
+				IF (penAction = 'D') AND isPenUp THEN
+					
+					moves := penSteps;
+					isPenUp := FALSE;
+
+				ELSIF (penAction = 'U') AND NOT isPenUp THEN
+					
+					moves := -penSteps;
+					isPenUp := TRUE;
+					Q_Disable_Z := FALSE;
+				END_IF
 				
-				axis := NEXT_POINT;
-				pointIndex := pointIndex + 1; 
+		
+				axis := Z_AXIS;
 			END_IF
 		
-			(* Hvis moves er 0, så er vi færdige med at bevæge os. Den nye position indstilles og næste punkt indlæses. *)
+
+			(* D: Down (Away from stop = postive moves).
+   			   U: UP (Towards stop = negative moves).
+   			   IF the pen is already at the right height, then do nothing. *)
 		
 
 	END_CASE
 			
+	
+	(*	----------   PENCIL SHARPENER   ----------	*)
+	(* 	The timer runs as long as the sharpener is on.
+		After 3s the sharpener is shut off and the timer is reset. *)
+	
+	IF Q_Enable_Sharpner THEN
+		timer(IN := TRUE);
+		IF timer.Q THEN
+			Q_Enable_Sharpner := FALSE;
+			timer(IN := FALSE);
+		END_IF
+	END_IF
+
+
+	(*	----------   PENCIL FORCE   ----------	*)
+	(* 	If the ENDSTOP PEN is engaged and the Z-axis is true (Away from stop) -->   Turn off the Z-axis, so we don't ruin our pen. *)
 	
 	IF (NOT I_EndStop_Pen) AND Q_Dir_Z THEN
 		Q_Disable_Z := TRUE;
 	END_IF
+
 	
-	(* Hvis Blyant-endestop er aktiveret og Z-retning er true (væk fra stop) så slukkes Z-motor. *)
+	
+	(*	----------   STATE MACHINE #2 FOR AXIS  ----------	*)
+	
+	(*	Basically a glorified IF statement. 
+		
+		IF axis = X_AXIS    -->   Run code in X_AXIS block.
+		IF axis = Y_AXIS    -->   Run code in Y_AXIS block.
+		IF axis = Z_AXIS    -->   Run code in Z_AXIS block.	*)
+	
 	
 	
 	CASE(axis) OF
 		
-		X_AXIS, GOTO_X:
+	
+		X_AXIS:
+			
+			(*	---   X_AXIS MOVE  ---	*)
+			(*	If moves < 0  	-->		Direction towards STOP (False)
+										Change X-motor once
+										Count the move you've made.
+		
+		
+				If moves > 0	-->	   	Direction away from STOP (TRUE)
+										Change X-motor once
+										Count the move you've made.  		*)
+			
 			IF moves < 0 THEN
-				Q_Dir_X := FALSE;
 				
+				Q_Dir_X := FALSE;
 				Q_Move_X := NOT Q_Move_X;
 				moves := moves +1;			
 				
-			(* Hvis moves mindre end 0, så sættes retning til FALSE (mod stop). Vi skifter TRUE/FALSE på motoren og tæller +1. *)
-				
 			ELSIF moves > 0 THEN		
+				
 				Q_Dir_X := TRUE;		
 				moves := moves -1;		
 				Q_Move_X := NOT Q_Move_X;
+				
 			END_IF
 	
-			(* Hvis moves er større end 0, så sættes retning til TRUE (væk fra stop). Vi skifter TRUE/FALSE på motoren og tæller -1. *)
+
 			
+		Y_AXIS:
+			
+			(*	---   X_AXIS MOVE  ---	*)
+			(*	If moves < 0  	-->		Direction towards STOP (False)
+										Change Y-motor once
+										Count the move you've made.
 		
-		Y_AXIS, GOTO_Y:
+		
+				If moves > 0	-->	   	Direction away from STOP (TRUE)
+										Change Y-motor once
+										Count the move you've made.  		*)
+			
 			IF moves < 0 THEN
+				
 				Q_Dir_Y := FALSE;
-				
 				Q_Move_Y := NOT Q_Move_Y;
 				moves := moves +1;
 				
-			(* Hvis moves mindre end 0, så sættes retning til FALSE (mod stop). Vi skifter TRUE/FALSE på motoren og tæller +1. *)
-				
-				
 			ELSIF moves > 0 THEN
+				
 				Q_Dir_Y := TRUE;
-				
 				Q_Move_Y := NOT Q_Move_Y;
 				moves := moves -1;
+				
 			END_IF
-			
-			(* Hvis moves er større end 0, så sættes retning til TRUE (væk fra stop). Vi skifter TRUE/FALSE på motoren og tæller -1. *)
+	
 				
 		
-		Z_AXIS, Z_PAPER_AIR, GOTO_Z:
+		Z_AXIS:
+			
+			(*	---   X_AXIS MOVE  ---	*)
+			(*	If moves < 0  	-->		Direction towards STOP (False)
+										Change Z-motor once
+										Count the move you've made.
+		
+		
+				If moves > 0	-->	   	Direction away from STOP (TRUE)
+										Change Z-motor once
+										Count the move you've made.  		*)
+			
 			IF moves < 0 THEN
+				
 				Q_Dir_Z := FALSE;
-				
 				Q_Move_Z := NOT Q_Move_Z;
-				moves := moves +1;
-				
-			(* Hvis moves mindre end 0, så sættes retning til FALSE (mod stop). Vi skifter TRUE/FALSE på motoren og tæller +1. *)
-				
+				moves := moves +1;				
 				
 			ELSIF moves > 0 THEN
-				Q_Dir_Z := TRUE;
 				
+				Q_Dir_Z := TRUE;
 				Q_Move_Z := NOT Q_Move_Z;
 				moves := moves -1;
+				
 			END_IF
-		
-			(* Hvis moves er større end 0, så sættes retning til TRUE (væk fra stop). Vi skifter TRUE/FALSE på motoren og tæller -1. *)
 		
 	END_CASE
-	
 	
 	
 END_PROGRAM
