@@ -160,7 +160,7 @@ PROGRAM _CYCLIC
 					posY := 0;
 					timer(IN := FALSE, PT := T#3s);
 					Q_Enable_Sharpner := TRUE;
-					moves := 8900;
+					moves := 9000;
 					axis := Z_AXIS;
 					isPenUp := TRUE;
 					targetPosX := 0;

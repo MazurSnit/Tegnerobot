@@ -48,7 +48,7 @@ VAR
 	isPenUp : BOOL; (*Check: Is the pen up?*)
 END_VAR
 VAR CONSTANT
-	penSteps : INT := 200; (*Steps fra over papiret til på papiret*)
+	penSteps : INT := 250; (*Steps fra over papiret til på papiret*)
 	stepsPerPixel : INT := 100; (*Steps per pixel*)
 END_VAR
 (*Target information*)
