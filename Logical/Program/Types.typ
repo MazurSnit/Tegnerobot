@@ -12,6 +12,7 @@ TYPE
 		HOMING, (*Finding home*)
 		SHARPEN,
 		CALIBRATE,
+		RESUME,
 		DRAW (*Drawing on paper*)
 		);
 	HOMING_STEP : 
@@ -22,6 +23,8 @@ TYPE
 		);
 	SHARPEN_STEP : 
 		(
+		Z_UP_BEFORE_SHARPEN,
+		X_TO_SHARPENER,
 		Z_INTO_SHARPENER,
 		SHARPENING,
 		Z_OUT_OF_SHARPENER
@@ -29,8 +32,15 @@ TYPE
 	CALIBRATE_STEP : 
 		(
 		X_TO_ZERO,
+		Y_TO_ZERO,
 		Z_TO_PAPER_STOP,
 		Z_LIFT
+		);
+	RESUME_STEP : 
+		(
+		X_TO_SAVED,
+		Y_TO_SAVED,
+		PEN_TO_SAVED
 		);
 	DRAW_STEP : 
 		(

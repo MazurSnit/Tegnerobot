@@ -3,6 +3,7 @@ VAR
 	drawingStep : DRAW_STEP; (*Describes what step of the drawing process we are currently in*)
 	homingStep : HOMING_STEP; (*Describes what step of the homing sequence we are currently in*)
 	axis : AXIS; (*Describes what axis we are currently using*)
+	resumeStep : RESUME_STEP;
 END_VAR
 (*Directions*)
 VAR
@@ -31,6 +32,13 @@ END_VAR
 VAR
 	sharpeningStep : SHARPEN_STEP; (*Describes what step of the sharpening process we are currently in*)
 	timer : TON; (*Timer for sharpener*)
+	savedPenUp : BOOL;
+END_VAR
+VAR CONSTANT
+	sharpenerPosX : INT := -81;
+END_VAR
+VAR
+	needsSharpening : BOOL;
 	Q_Enable_Sharpner : BOOL; (*Start The Sharpner when True*)
 END_VAR
 (*Endstop*)
@@ -56,6 +64,12 @@ VAR
 END_VAR
 VAR CONSTANT
 	penSteps : INT := 250; (*Steps fra over papiret til på papiret*)
+END_VAR
+VAR
+	savedPosX : INT;
+	savedPosY : INT;
+END_VAR
+VAR CONSTANT
 	stepsPerPixel : INT := 100; (*Steps per pixel*)
 END_VAR
 (*Target information*)

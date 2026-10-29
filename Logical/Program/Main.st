@@ -17,6 +17,14 @@ PROGRAM _INIT
 	drawingStep := READ_CMD;
 
 	timer(IN := FALSE, PT := T#3s);
+	
+	
+	savedPosX := 0;
+	savedPosY := 0;
+	savedPenUp := TRUE;
+	resumeStep := X_TO_SAVED;
+	needsSharpening := FALSE;
+	
 END_PROGRAM
 
 
@@ -81,6 +89,7 @@ PROGRAM _CYCLIC
 					ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
 						isHoming := TRUE;
 						homingStep := HOME_Y;
+						posX := sharpenerPosX;
 					END_IF
 
 				HOME_Y:
@@ -96,16 +105,47 @@ PROGRAM _CYCLIC
 						moves := 2000;
 					ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
 						phase := SHARPEN;
-						sharpeningStep := Z_INTO_SHARPENER;
-
+						sharpeningStep := Z_UP_BEFORE_SHARPEN;
+						
 						axis := Z_AXIS;
 						isHoming := TRUE;
+						posY := 0;
 					END_IF
 
 			END_CASE
 
 		SHARPEN:
 			CASE (sharpeningStep) OF
+				
+				Z_UP_BEFORE_SHARPEN:
+					Q_Disable_Z := FALSE;
+					axis := Z_AXIS;
+
+					IF isHoming THEN
+						moves := -100;
+					END_IF
+
+					IF (NOT I_Endstop_Z) THEN
+						isHoming := FALSE;
+						Q_Disable_Z:= FALSE;
+						moves := 100;
+					ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
+						isHoming := TRUE;
+						sharpeningStep := X_TO_SHARPENER;
+						
+						axis := X_AXIS;
+						moves := (sharpenerPosX - posX) * stepsPerPixel;
+						posX := sharpenerPosX;
+					END_IF
+					
+				X_TO_SHARPENER:
+					axis := X_AXIS;
+					
+					IF (moves = 0) THEN
+						sharpeningStep := Z_INTO_SHARPENER;
+					END_IF
+					
+				
 				Z_INTO_SHARPENER:
 					axis := Z_AXIS;
 
@@ -146,12 +186,13 @@ PROGRAM _CYCLIC
 						moves := 100;
 					ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
 						isHoming := TRUE;
-						sharpeningStep := Z_INTO_SHARPENER;
+						sharpeningStep := Z_UP_BEFORE_SHARPEN;
 						phase := CALIBRATE;
 						calibrationStep := X_TO_ZERO;
 						
 						axis := X_AXIS;
-						moves := 8100;
+						moves := (0 - posX) * stepsPerPixel;
+						posX := 0;
 					END_IF
 			END_CASE
 
@@ -164,13 +205,22 @@ PROGRAM _CYCLIC
 					axis := X_AXIS;
 					
 					IF (moves = 0) THEN
-						calibrationStep := Z_TO_PAPER_STOP;
+						calibrationStep := Y_TO_ZERO;
 						
-						posX := 0;
+						axis := Y_AXIS;
+						moves := (0 - posY) * stepsPerPixel;
 						posY := 0;
 					END_IF
 					
-								
+						
+				Y_TO_ZERO:
+					
+					axis := Y_AXIS;
+					
+					IF (moves = 0) THEN
+						calibrationStep := Z_TO_PAPER_STOP;
+					END_IF
+									
 				
 				Z_TO_PAPER_STOP:
 				
@@ -192,23 +242,81 @@ PROGRAM _CYCLIC
 					axis := Z_AXIS;
 
 					IF (moves = 0) THEN
-						phase := DRAW;
-						drawingStep := READ_CMD;
+						phase := RESUME;
+						resumeStep := X_TO_SAVED;
 						calibrationStep := X_TO_ZERO;
 						isPenUp := TRUE;
+
+						axis := X_AXIS;
+						moves := (savedPosX - posX) * stepsPerPixel;
+						posX := savedPosX;
 					END_IF
 				
 			
 			END_CASE
 			
 				
+		RESUME:
+			
+			CASE (resumeStep) OF
 				
+				
+				X_TO_SAVED:
+					axis := X_AXIS;
+					
+					IF (moves = 0) THEN
+						resumeStep := Y_TO_SAVED;
+						axis := Y_AXIS;
+						moves := (savedPosY - posY) * stepsPerPixel;
+						posY := savedPosY;
+					END_IF
+					
+						
+				Y_TO_SAVED:	
+					axis := Y_AXIS;
+						
+					IF (moves = 0) THEN
+						resumeStep := PEN_TO_SAVED;
+						axis := Z_AXIS;
+						
+						IF (NOT savedPenUp) THEN
+							moves := penSteps;
+							isPenUp := FALSE;
+						END_IF
+						
+					END_IF
+					
+					
+				
+						
+				
+				PEN_TO_SAVED:
+					axis := Z_AXIS;
+					
+					IF (moves = 0) THEN
+						phase := DRAW;
+						drawingStep := READ_CMD;
+						resumeStep := X_TO_SAVED;
+					END_IF
+				
+			END_CASE
 			
 			
+					
+					
 		DRAW:
 			CASE (drawingStep) OF
 				READ_CMD:
-					IF FIND(syntaxSeq, '|') > 0 THEN
+					IF needsSharpening THEN
+						savedPosX := posX;
+						savedPosY := posY;
+						savedPenUp := isPenUp;
+						needsSharpening := FALSE;
+
+						phase := SHARPEN;
+						sharpeningStep := Z_UP_BEFORE_SHARPEN;
+						
+					ELSIF FIND(syntaxSeq, '|') > 0 THEN
 						penAction := LEFT(syntaxSeq, 1);
 						commaPos  := FIND(syntaxSeq, ',');
 						barPos    := FIND(syntaxSeq, '|');
