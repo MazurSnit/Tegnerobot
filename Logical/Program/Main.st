@@ -51,12 +51,116 @@ PROGRAM _CYCLIC
 		IF axis = Z_AXIS    -->   Run code in Z_AXIS block.
 		IF axis = NO_AXIS   -->   Run code in NO_AXIS block.	*)
 	
-	CASE(axis) OF 		
+	CASE (phase) OF 		
 	
-		Z_AXIS:
-			(*	---   Z-HOMING SEQUENCE   ---	*)
-			(*	If isHoming = TRUE   -->   Define direction, so we move towards the endstop.
-				Add negative moves, as we move towards endstop.  								*)
+		HOMING:
+			
+			CASE (homingStep) OF
+				
+				HOME_Z:
+					axis := Z_AXIS;
+					
+					IF isHoming THEN
+						moves := -100;
+					END_IF
+					
+					
+					
+					IF (NOT I_Endstop_Z) THEN
+						isHoming := FALSE;
+						Q_Disable_Z:= FALSE;
+						moves := 100;
+						
+						
+					ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
+						isHoming := TRUE;
+						homingStep := HOME_X;
+					END_IF
+					
+						
+					
+					
+					
+				HOME_X:
+					axis := X_AXIS;
+					
+					IF isHoming THEN
+						moves := -100;
+					END_IF
+					
+					
+					
+					IF (NOT I_Endstop_X) THEN
+						isHoming := FALSE;
+						Q_Disable_X:= FALSE;
+						moves := 9000;
+						
+						
+					ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
+						isHoming := TRUE;
+						homingStep := HOME_Y;
+					END_IF
+				
+					
+					
+				HOME_Y:
+					axis := Y_AXIS;
+					
+					IF isHoming THEN
+						moves := -100;
+					END_IF
+					
+					
+					
+					IF (NOT I_Endstop_Y) THEN
+						isHoming := FALSE;
+						Q_Disable_Y:= FALSE;
+						moves := 2000;
+						
+						
+					ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
+						homingStep := Z_TO_PAPER;
+						axis := Z_AXIS;
+						moves := 8900;
+						
+						posX := 0;
+						posY := 0;
+						isPenUp := TRUE;
+						isHoming := TRUE;
+					END_IF
+					
+					
+				Z_TO_PAPER:
+					axis := Z_AXIS;
+					
+					IF (moves = 0) THEN
+						phase := DRAW;
+						drawingStep := READ_CMD;
+					END_IF
+							
+				
+				
+			END_CASE
+		
+			
+		DRAW:
+			
+			CASE (drawingStep) OF
+			
+			
+			
+			
+			END_CASE
+		
+	END_CASE
+	
+				
+			
+			
+		(*Z_AXIS:
+				---   Z-HOMING SEQUENCE   ---	
+				IF isHoming = TRUE   -->   Define direction, so we MOVE towards the endstop.
+				Add negative moves, as we move towards endstop.  								
 			
 			IF isHoming THEN
 				Q_Dir_Z := FALSE; 
@@ -64,8 +168,8 @@ PROGRAM _CYCLIC
 			END_IF
 				
 			
-			(*	---   Z-END STOP SEQUENCE   ---	*)
-			(*	IF Z-ENDSTOP is engaged  -->   Stop homing, enable axis again (Was disabled in safety), add 100 moves. *)
+				---   Z-END STOP SEQUENCE   ---	
+				IF Z-ENDSTOP is engaged  -->   Stop homing, enable axis again (Was disabled in safety), add 100 moves. 
 			
 			IF(NOT I_Endstop_Z) THEN
 				isHoming := FALSE;
@@ -73,9 +177,9 @@ PROGRAM _CYCLIC
 				moves := 100; 
 				 		
 
-			(*	---  Z-AXIS: MOVES = 0   ---	*)
-			(*	IF Homing is NOT done   -->   We need to home X-axis
-				IF Homing is done 	    -->   Calculate next X position and change to X-axis   *)
+				---  Z-AXIS: MOVES = 0   ---	
+				IF Homing is NOT done   -->   We need TO home X-axis
+				IF Homing is done 	    -->   Calculate next X position and change to X-axis   
 				
 			ELSIF moves = 0 THEN
 				IF isHomingDone THEN
@@ -91,9 +195,9 @@ PROGRAM _CYCLIC
 
 			
 		X_AXIS:
-			(*	---   X-HOMING SEQUENCE   ---	*)
-			(*	If isHoming = TRUE   -->   Define direction, so we move towards the endstop.
-				Add negative moves, as we move towards endstop.  								*)
+				---   X-HOMING SEQUENCE   ---	
+				IF isHoming = TRUE   -->   Define direction, so we MOVE towards the endstop.
+				Add negative moves, as we move towards endstop.  								
 			
 			IF isHoming THEN		
 				Q_Dir_X := FALSE;
@@ -101,9 +205,9 @@ PROGRAM _CYCLIC
 			END_IF
 			
 
-			(*	---   X-END STOP SEQUENCE   ---	*)
-			(*	IF X-ENDSTOP is engaged  -->   Stop homing, enable axis again (Was disabled in safety), add 9000 moves.
-				9000 moves is our new Y = 0, defined when homing is done.  *)
+				---   X-END STOP SEQUENCE   ---	
+				IF X-ENDSTOP is engaged  -->   Stop homing, enable axis again (Was disabled in safety), add 9000 moves.
+				9000 moves is our new Y = 0, defined when homing is done.  
 			
 			IF(NOT I_Endstop_X) THEN
 				isHoming := FALSE;
@@ -111,9 +215,9 @@ PROGRAM _CYCLIC
 				moves := 9000;
 				
 	
-			(*	---  X-AXIS: MOVES = 0   --- *)
-			(*	IF Homing is NOT done   -->   We need to home Y-axis
-				IF Homing is done 	    -->   Calculate next Y position and change to Y-axis   *)
+				---  X-AXIS: MOVES = 0   --- 
+				IF Homing is NOT done   -->   We need TO home Y-axis
+				IF Homing is done 	    -->   Calculate next Y position and change to Y-axis   
 			
 			ELSIF moves = 0 THEN
 				IF isHomingDone THEN
@@ -129,9 +233,9 @@ PROGRAM _CYCLIC
 		
 		
 		Y_AXIS:
-			(*	---   Y-HOMING SEQUENCE   ---	*)
-			(*	If isHoming = TRUE   -->   Define direction, so we move towards the endstop.
-				Add negative moves, as we move towards endstop.  								*)
+				---   Y-HOMING SEQUENCE   ---	
+				IF isHoming = TRUE   -->   Define direction, so we MOVE towards the endstop.
+				Add negative moves, as we move towards endstop.  								
 			
 			IF isHoming THEN
 				Q_Dir_Y := FALSE;
@@ -139,9 +243,9 @@ PROGRAM _CYCLIC
 			END_IF
 			
 			
-			(*	---   Y-END STOP SEQUENCE   ---	*)
-			(*	IF X-ENDSTOP is engaged  -->   Stop homing, enable axis again (Was disabled in safety), add 9000 moves.
-				2000 moves is our new Y = 0. *)
+				---   Y-END STOP SEQUENCE   ---	
+				IF X-ENDSTOP is engaged  -->   Stop homing, enable axis again (Was disabled in safety), add 9000 moves.
+				2000 moves is our new Y = 0. 
 			
 			IF(NOT I_Endstop_Y) THEN 
 				isHoming := FALSE;
@@ -149,13 +253,13 @@ PROGRAM _CYCLIC
 				moves := 2000;
 				
 			
-			(*	---  Y-AXIS: MOVES = 0   --- *)
-			(*	IF Homing is NOT done   -->   X & Y are now at starting positions: posX=0, posY=0.
+				---  Y-AXIS: MOVES = 0   --- 
+				IF Homing is NOT done   -->   X & Y are now at starting positions: posX=0, posY=0.
 											  Move 8900 steps down on Z-axis, so the pen is just above the paper.
 											  Set this position to posZ=0 and define tagert positions.
 											  Start pencil sharpener
 				
-				IF Homing is done   -->   Change axis to NO_AXIS and begin to draw.   *)
+				IF Homing is done   -->   Change axis to NO_AXIS and begin to draw.   
 				
 			ELSIF moves = 0 THEN
 				IF isHomingDone THEN
@@ -178,30 +282,30 @@ PROGRAM _CYCLIC
 			
 			
 		NO_AXIS:
-			(*	---   NO_AXIS READ STRING   ---	*)
-			(*	Define penAction, commaPos and barPos from the string, if the syntax is complete segment (Includes a |).	*)
+				---   NO_AXIS READ STRING   ---	
+				Define penAction, commaPos AND barPos from the string, IF the syntax is complete segment (Includes a |).	
 			
 			IF FIND(syntaxSeq, '|') > 0 THEN
 				penAction := LEFT(syntaxSeq, 1);
 				commaPos  := FIND(syntaxSeq, ',');
 				barPos    := FIND(syntaxSeq, '|');
 				
-				(*	Target pos is defined with MID(string, length, start).
+					Target pos is defined with MID(string, length, start).
 				
 					X length: Comma pos -2 (Subtract action and comma pos)
 					X start: 2 (After action)
 				
 					Y length: Bar pos - comma pos - 1
-					Y start: Comma + 1      								*)
+					Y start: Comma + 1      								
 				
 				targetPosX := STRING_TO_INT( MID(syntaxSeq, commaPos - 2, 2) );
 				targetPosY := STRING_TO_INT( MID(syntaxSeq, barPos - commaPos - 1, commaPos + 1) );
 				
-				(*	Clear out the string	*)
+					Clear out the string	
 				syntaxSeq := DELETE(syntaxSeq, barPos, 1);
 			
 
-				(* Checks and corrects the height of the pen.  *)
+				 Checks AND corrects the height OF the pen.  
 		
 				IF (penAction = 'D') AND isPenUp THEN
 					
@@ -220,12 +324,13 @@ PROGRAM _CYCLIC
 			END_IF
 		
 
-			(* D: Down (Away from stop = postive moves).
+			 D: Down (Away from stop = postive moves).
    			   U: UP (Towards stop = negative moves).
-   			   IF the pen is already at the right height, then do nothing. *)
+   			   IF the pen is already at the right height, then do nothing. *) 
+		
+		
 		
 
-	END_CASE
 			
 	
 	(*	----------   PENCIL SHARPENER   ----------	*)
