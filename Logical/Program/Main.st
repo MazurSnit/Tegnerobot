@@ -18,6 +18,7 @@ PROGRAM _INIT
 	homingStep := HOME_Z;
 	drawingStep := READ_CMD;
 	
+	timer(IN := FALSE, PT := T#3s);
 	
 END_PROGRAM
 
@@ -94,7 +95,7 @@ PROGRAM _CYCLIC
 					IF (NOT I_Endstop_X) THEN
 						isHoming := FALSE;
 						Q_Disable_X:= FALSE;
-						moves := 9000;
+						moves := 900;
 						
 						
 					ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
@@ -120,9 +121,10 @@ PROGRAM _CYCLIC
 						
 						
 					ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
-						homingStep := Z_TO_PAPER;
+						phase := SHARPEN;
+						sharpeningStep := Z_INTO_SHARPENER;
+						
 						axis := Z_AXIS;
-						moves := 8900;
 						
 						posX := 0;
 						posY := 0;
@@ -144,13 +146,85 @@ PROGRAM _CYCLIC
 			END_CASE
 		
 			
-		DRAW:
+		SHARPEN:
+			
+			CASE (sharpeningStep) OF
+				
+				Z_INTO_SHARPENER:
+					
+					axis := Z_AXIS;
+					
+					IF (I_Endstop_Pen) THEN
+						moves := 100;
+					ELSE
+						moves := 0;
+						sharpeningStep := SHARPENING;
+						Q_Enable_Sharpner := TRUE;
+					END_IF
+					
+									
+				
+				SHARPENING:
+					
+					
+					(*	----------   PENCIL SHARPENER   ----------	*)
+					(* 	The timer runs as long as the sharpener is on.
+					After 3s the sharpener is shut off and the timer is reset. *)
+	
+					IF Q_Enable_Sharpner THEN
+						timer(IN := TRUE);
+						IF timer.Q THEN
+							Q_Enable_Sharpner := FALSE;
+							timer(IN := FALSE);
+						END_IF
+					ELSE
+						sharpeningStep := Z_OUT_OF_SHARPENER;
+					END_IF
+			
+					
+				Z_OUT_OF_SHARPENER:
+					
+					Q_Disable_Z := FALSE;
+					axis := Z_AXIS;
+					
+					IF isHoming THEN
+						moves := -100;
+					END_IF
+					
+					
+					
+					IF (NOT I_Endstop_Z) THEN
+						isHoming := FALSE;
+						Q_Disable_Z:= FALSE;
+						moves := 100;
+						
+						
+					ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
+						isHoming := TRUE;
+						sharpeningStep := Z_INTO_SHARPENER;
+						phase := CALIBRATE;
+						calibrationStep := X_TO_ZERO;
+						
+					END_IF
+			
+			END_CASE
+					
+			
+		
+						CALIBRATE:
 		
 			
-			CASE (drawingStep) OF
+			
+			
+			
+			
+						DRAW:
+		
+			
+						CASE (drawingStep) OF
 				
-				READ_CMD: 
-					IF FIND(syntaxSeq, '|') > 0 THEN
+						READ_CMD: 
+						IF FIND(syntaxSeq, '|') > 0 THEN
 						penAction := LEFT(syntaxSeq, 1);
 						commaPos  := FIND(syntaxSeq, ',');
 						barPos    := FIND(syntaxSeq, '|');
@@ -222,23 +296,13 @@ PROGRAM _CYCLIC
 
 			
 	
-	(*	----------   PENCIL SHARPENER   ----------	*)
-	(* 	The timer runs as long as the sharpener is on.
-		After 3s the sharpener is shut off and the timer is reset. *)
-	
-	IF Q_Enable_Sharpner THEN
-		timer(IN := TRUE);
-		IF timer.Q THEN
-			Q_Enable_Sharpner := FALSE;
-			timer(IN := FALSE);
-		END_IF
-	END_IF
+
 
 
 	(*	----------   PENCIL FORCE   ----------	*)
 	(* 	If the ENDSTOP PEN is engaged and the Z-axis is true (Away from stop) -->   Turn off the Z-axis, so we don't ruin our pen. *)
 	
-	IF (NOT I_EndStop_Pen) AND Q_Dir_Z THEN
+	IF (NOT I_Endstop_Pen) AND Q_Dir_Z THEN
 		Q_Disable_Z := TRUE;
 	END_IF
 

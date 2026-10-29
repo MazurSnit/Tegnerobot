@@ -23,8 +23,13 @@ VAR
 	Q_Move_Z : BOOL; (*Toggel this variable False->True to make the Z axis move 1 step*)
 	Q_Move_Y : BOOL; (*Toggel this variable False->True to make the Y axis move 1 step*)
 END_VAR
+(*Calibration*)
+VAR
+	calibrationStep : CALIBRATE_STEP; (*Describes what step of the calibration process we are currently in*)
+END_VAR
 (*Timer & sharpener*)
 VAR
+	sharpeningStep : SHARPEN_STEP; (*Describes what step of the sharpening process we are currently in*)
 	timer : TON; (*Timer for sharpener*)
 	Q_Enable_Sharpner : BOOL; (*Start The Sharpner when True*)
 END_VAR
@@ -33,7 +38,7 @@ VAR
 	I_Endstop_X : BOOL; (*The End stop of the X axis is NC (Default true, and only false when triggered)*)
 	I_Endstop_Y : BOOL; (*The End stop of the Y axis is NC  (Default true, and only false when triggered)*)
 	I_Endstop_Z : BOOL; (*The End stop of the Z axis is NC  (Default true, and only false when triggered)*)
-	I_EndStop_Pen : BOOL; (*The End stop of the pen is NC     (Default true, and only false when triggered)*)
+	I_Endstop_Pen : BOOL; (*The End stop of the pen is NC     (Default true, and only false when triggered)*)
 	isHoming : BOOL;
 	isHomingDone : BOOL; (*TRUE when X and Y have finished homing*)
 END_VAR

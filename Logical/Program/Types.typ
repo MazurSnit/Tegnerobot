@@ -10,6 +10,8 @@ TYPE
 	PHASE : 
 		(
 		HOMING, (*Finding home*)
+		SHARPEN,
+		CALIBRATE,
 		DRAW (*Drawing on paper*)
 		);
 	HOMING_STEP : 
@@ -18,6 +20,18 @@ TYPE
 		HOME_X, (*Homing on X-axis*)
 		HOME_Y, (*Hoiming on Y-axis*)
 		Z_TO_PAPER (*Setting Z-axis so pen is at the right hight*)
+		);
+	SHARPEN_STEP : 
+		(
+		Z_INTO_SHARPENER,
+		SHARPENING,
+		Z_OUT_OF_SHARPENER
+		);
+	CALIBRATE_STEP : 
+		(
+		X_TO_ZERO,
+		Z_TO_PAPER_STOP,
+		Z_LIFT
 		);
 	DRAW_STEP : 
 		(
