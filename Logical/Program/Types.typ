@@ -18,8 +18,7 @@ TYPE
 		(
 		HOME_Z, (*Homing on Z-axis*)
 		HOME_X, (*Homing on X-axis*)
-		HOME_Y, (*Hoiming on Y-axis*)
-		Z_TO_PAPER (*Setting Z-axis so pen is at the right hight*)
+		HOME_Y (*Hoiming on Y-axis*)
 		);
 	SHARPEN_STEP : 
 		(

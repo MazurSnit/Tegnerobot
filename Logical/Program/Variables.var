@@ -40,7 +40,6 @@ VAR
 	I_Endstop_Z : BOOL; (*The End stop of the Z axis is NC  (Default true, and only false when triggered)*)
 	I_Endstop_Pen : BOOL; (*The End stop of the pen is NC     (Default true, and only false when triggered)*)
 	isHoming : BOOL;
-	isHomingDone : BOOL; (*TRUE when X and Y have finished homing*)
 END_VAR
 (*Read syntax*)
 VAR

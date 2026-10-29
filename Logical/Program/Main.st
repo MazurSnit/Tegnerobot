@@ -11,7 +11,6 @@ PROGRAM _INIT
 	axis := Z_AXIS;
 	moves := 0;
 	isHoming := TRUE;
-	isHomingDone := FALSE;
 
 	phase := HOMING;
 	homingStep := HOME_Z;
@@ -41,7 +40,7 @@ PROGRAM _CYCLIC
 
 	(*	----------   STATE MACHINE #1: DECIDE (PHASES AND STEPS)  ----------	*)
 
-	(*	Decides WHAT the robot does. The outer CASE picks the phase, the inner CASE picks the step.
+	(*	Decides what the robot does. The outer CASE picks the phase, the inner CASE picks the step.
 		Each step sets axis and moves; state machine #2 executes the moves.
 
 		HOMING:  HOME_Z -> HOME_X -> HOME_Y -> Z_TO_PAPER -> (DRAW)
@@ -103,13 +102,6 @@ PROGRAM _CYCLIC
 						isHoming := TRUE;
 					END_IF
 
-				Z_TO_PAPER:
-					axis := Z_AXIS;
-
-					IF (moves = 0) THEN
-						phase := DRAW;
-						drawingStep := READ_CMD;
-					END_IF
 			END_CASE
 
 		SHARPEN:
