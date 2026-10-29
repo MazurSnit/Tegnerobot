@@ -229,7 +229,7 @@ PROGRAM _CYCLIC
 					IF (I_Endstop_Pen) THEN
 						moves := 100;
 					ELSE
-						moves := -300;
+						moves := -230;
 						calibrationStep := Z_LIFT;
 						Q_Disable_Z := FALSE;
 						
@@ -238,7 +238,7 @@ PROGRAM _CYCLIC
 				
 	
 				Z_LIFT:
-
+					Q_Disable_Z := FALSE;
 					axis := Z_AXIS;
 
 					IF (moves = 0) THEN

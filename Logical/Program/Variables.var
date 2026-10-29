@@ -63,7 +63,7 @@ VAR
 	isPenUp : BOOL; (*Check: Is the pen up?*)
 END_VAR
 VAR CONSTANT
-	penSteps : INT := 250; (*Steps fra over papiret til på papiret*)
+	penSteps : INT := 200; (*Steps fra over papiret til på papiret*)
 END_VAR
 VAR
 	savedPosX : INT;
