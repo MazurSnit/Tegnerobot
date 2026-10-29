@@ -1,36 +1,34 @@
 PROGRAM _INIT
-	
+
 	(*	----------   START CONDITIONS   ----------	*)
-	
+
 	(*	Always start in the HOMING phase, before we do anything else.
 			- First homing step is HOME_Z (move pen fully up, so we don't collide with the sharpener)
 			- No moves yet
 			- isHoming = TRUE: the first homing step has not hit its endstop yet
 			- drawingStep starts at READ_CMD, ready for the DRAW phase						*)
-	
-	axis := Z_AXIS; 	
-	moves := 0; 		
-	isHoming := TRUE; 
+
+	axis := Z_AXIS;
+	moves := 0;
+	isHoming := TRUE;
 	isHomingDone := FALSE;
-	
-	
+
 	phase := HOMING;
 	homingStep := HOME_Z;
 	drawingStep := READ_CMD;
-	
+
 	timer(IN := FALSE, PT := T#3s);
-	
 END_PROGRAM
 
 
 
 PROGRAM _CYCLIC
-	
+
 	(*	----------   SAFETY STOP   ----------	*)
-	
-	(*	All endstops are NC (Normally closed = TRUE when no input). This means IF they are FALSE, the endstop is engaged. 
+
+	(*	All endstops are NC (Normally closed = TRUE when no input). This means IF they are FALSE, the endstop is engaged.
 		IF the endstop is engaged, then we shut off the axis, so nothing breaks.											*)
-	
+
 	IF(NOT I_Endstop_X)THEN
 		Q_Disable_X := TRUE;
 	END_IF
@@ -40,120 +38,85 @@ PROGRAM _CYCLIC
 	IF(NOT I_Endstop_Z)THEN
 		Q_Disable_Z := TRUE;
 	END_IF
-	
-	
 
 	(*	----------   STATE MACHINE #1: DECIDE (PHASES AND STEPS)  ----------	*)
-	
+
 	(*	Decides WHAT the robot does. The outer CASE picks the phase, the inner CASE picks the step.
 		Each step sets axis and moves; state machine #2 executes the moves.
-		
+
 		HOMING:  HOME_Z -> HOME_X -> HOME_Y -> Z_TO_PAPER -> (DRAW)
 		DRAW:    READ_CMD -> MOVE_PEN -> MOVE_X -> MOVE_Y -> (READ_CMD)
-		
+
 		Rule: moves for the next step are set ONCE, in the transition into that step.	*)
-	
-	CASE (phase) OF 		
-	
+
+	CASE (phase) OF
 		HOMING:
-			
 			CASE (homingStep) OF
-				
 				HOME_Z:
 					axis := Z_AXIS;
-					
+
 					IF isHoming THEN
 						moves := -100;
 					END_IF
-					
-					
-					
+
 					IF (NOT I_Endstop_Z) THEN
 						isHoming := FALSE;
 						Q_Disable_Z:= FALSE;
 						moves := 100;
-						
-						
 					ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
 						isHoming := TRUE;
 						homingStep := HOME_X;
 					END_IF
-					
-						
-					
-					
-					
+
 				HOME_X:
 					axis := X_AXIS;
-					
+
 					IF isHoming THEN
 						moves := -100;
 					END_IF
-					
-					
-					
+
 					IF (NOT I_Endstop_X) THEN
 						isHoming := FALSE;
 						Q_Disable_X:= FALSE;
 						moves := 900;
-						
-						
 					ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
 						isHoming := TRUE;
 						homingStep := HOME_Y;
 					END_IF
-				
-					
-					
+
 				HOME_Y:
 					axis := Y_AXIS;
-					
+
 					IF isHoming THEN
 						moves := -100;
 					END_IF
-					
-					
-					
+
 					IF (NOT I_Endstop_Y) THEN
 						isHoming := FALSE;
 						Q_Disable_Y:= FALSE;
 						moves := 2000;
-						
-						
 					ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
 						phase := SHARPEN;
 						sharpeningStep := Z_INTO_SHARPENER;
-						
+
 						axis := Z_AXIS;
-						
-						posX := 0;
-						posY := 0;
-						isPenUp := TRUE;
 						isHoming := TRUE;
 					END_IF
-					
-					
+
 				Z_TO_PAPER:
 					axis := Z_AXIS;
-					
+
 					IF (moves = 0) THEN
 						phase := DRAW;
 						drawingStep := READ_CMD;
 					END_IF
-							
-				
-				
 			END_CASE
-		
-			
+
 		SHARPEN:
-			
 			CASE (sharpeningStep) OF
-				
 				Z_INTO_SHARPENER:
-					
 					axis := Z_AXIS;
-					
+
 					IF (I_Endstop_Pen) THEN
 						moves := 100;
 					ELSE
@@ -161,16 +124,12 @@ PROGRAM _CYCLIC
 						sharpeningStep := SHARPENING;
 						Q_Enable_Sharpner := TRUE;
 					END_IF
-					
-									
-				
+
 				SHARPENING:
-					
-					
 					(*	----------   PENCIL SHARPENER   ----------	*)
 					(* 	The timer runs as long as the sharpener is on.
 					After 3s the sharpener is shut off and the timer is reset. *)
-	
+
 					IF Q_Enable_Sharpner THEN
 						timer(IN := TRUE);
 						IF timer.Q THEN
@@ -180,237 +139,232 @@ PROGRAM _CYCLIC
 					ELSE
 						sharpeningStep := Z_OUT_OF_SHARPENER;
 					END_IF
-			
-					
+
 				Z_OUT_OF_SHARPENER:
-					
 					Q_Disable_Z := FALSE;
 					axis := Z_AXIS;
-					
+
 					IF isHoming THEN
 						moves := -100;
 					END_IF
-					
-					
-					
+
 					IF (NOT I_Endstop_Z) THEN
 						isHoming := FALSE;
 						Q_Disable_Z:= FALSE;
 						moves := 100;
-						
-						
 					ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
 						isHoming := TRUE;
 						sharpeningStep := Z_INTO_SHARPENER;
 						phase := CALIBRATE;
 						calibrationStep := X_TO_ZERO;
 						
+						axis := X_AXIS;
+						moves := 8100;
 					END_IF
+			END_CASE
+
+		CALIBRATE:
+			
+			CASE (calibrationStep) OF
+				
+				X_TO_ZERO:
+					
+					axis := X_AXIS;
+					
+					IF (moves = 0) THEN
+						calibrationStep := Z_TO_PAPER_STOP;
+						
+						posX := 0;
+						posY := 0;
+					END_IF
+					
+								
+				
+				Z_TO_PAPER_STOP:
+				
+					axis := Z_AXIS;
+
+					IF (I_Endstop_Pen) THEN
+						moves := 100;
+					ELSE
+						moves := -300;
+						calibrationStep := Z_LIFT;
+						Q_Disable_Z := FALSE;
+						
+					END_IF
+
+				
+	
+				Z_LIFT:
+
+					axis := Z_AXIS;
+
+					IF (moves = 0) THEN
+						phase := DRAW;
+						drawingStep := READ_CMD;
+						calibrationStep := X_TO_ZERO;
+						isPenUp := TRUE;
+					END_IF
+				
 			
 			END_CASE
-					
 			
-		
-						CALIBRATE:
-		
-			
-			
-			
-			
-			
-						DRAW:
-		
-			
-						CASE (drawingStep) OF
 				
-						READ_CMD: 
-						IF FIND(syntaxSeq, '|') > 0 THEN
+				
+			
+			
+		DRAW:
+			CASE (drawingStep) OF
+				READ_CMD:
+					IF FIND(syntaxSeq, '|') > 0 THEN
 						penAction := LEFT(syntaxSeq, 1);
 						commaPos  := FIND(syntaxSeq, ',');
 						barPos    := FIND(syntaxSeq, '|');
-				
+
 						(* Target pos is defined with MID(string, length, start).
-				
+
 						X length: Comma pos -2 (Subtract action AND comma pos)
 						X start: 2 (After action)
-				
+
 						Y length: Bar pos - comma pos - 1
-						Y start: Comma + 1      								*)							
-				
+						Y start: Comma + 1      								*)
+
 						targetPosX := STRING_TO_INT( MID(syntaxSeq, commaPos - 2, 2) );
 						targetPosY := STRING_TO_INT( MID(syntaxSeq, barPos - commaPos - 1, commaPos + 1) );
-			
+
 						(* Clear out the string	*)
 						syntaxSeq := DELETE(syntaxSeq, barPos, 1);
-						
+
 						drawingStep := MOVE_PEN;
 					END_IF
-					
-				
+
 				MOVE_PEN:
 					axis := Z_AXIS;
-					
+
 					IF (penAction = 'D') AND isPenUp THEN
-			
+
 						moves := penSteps;
 						isPenUp := FALSE;
-	
 					ELSIF (penAction = 'U') AND NOT isPenUp THEN
-			
+
 						moves := -penSteps;
 						isPenUp := TRUE;
 						Q_Disable_Z := FALSE;
 					END_IF
-				
+
 					IF (moves = 0) THEN
 						drawingStep := MOVE_X;
-						
+
 						moves := (targetPosX - posX) * stepsPerPixel;
-						posX := targetPosX;				
+						posX := targetPosX;
 						axis := X_AXIS;
 					END_IF
-					
+
 				MOVE_X:
-					
-					
 					IF (moves = 0) THEN
 						drawingStep := MOVE_Y;
-						
+
 						moves := (targetPosY - posY) * stepsPerPixel;
-						posY := targetPosY;				
+						posY := targetPosY;
 						axis := Y_AXIS;
 					END_IF
-				
-				MOVE_Y: 
-					
-					
+
+				MOVE_Y:
 					IF (moves = 0) THEN
 						drawingStep := READ_CMD;
 					END_IF
-			
-			
 			END_CASE
-		
 	END_CASE
-		
-
-			
-	
-
-
 
 	(*	----------   PENCIL FORCE   ----------	*)
 	(* 	If the ENDSTOP PEN is engaged and the Z-axis is true (Away from stop) -->   Turn off the Z-axis, so we don't ruin our pen. *)
-	
+
 	IF (NOT I_Endstop_Pen) AND Q_Dir_Z THEN
 		Q_Disable_Z := TRUE;
 	END_IF
 
-	
-	
 	(*	----------   STATE MACHINE #2: EXECUTE (MOVE ONE AXIS)  ----------	*)
-	
+
 	(*	Executes the moves decided by state machine #1. One move (pulse toggle) per cycle on the axis in 'axis'.
-		
+
 		IF axis = X_AXIS    -->   Move X-motor.
 		IF axis = Y_AXIS    -->   Move Y-motor.
 		IF axis = Z_AXIS    -->   Move Z-motor.	*)
-	
-	
-	
+
 	CASE(axis) OF
-		
-	
 		X_AXIS:
-			
 			(*	---   X_AXIS MOVE  ---	*)
 			(*	If moves < 0  	-->		Direction towards STOP (False)
 										Change X-motor once
 										Count the move you've made.
-		
-		
+
+
 				If moves > 0	-->	   	Direction away from STOP (TRUE)
 										Change X-motor once
 										Count the move you've made.  		*)
-			
+
 			IF moves < 0 THEN
-				
+
 				Q_Dir_X := FALSE;
 				Q_Move_X := NOT Q_Move_X;
-				moves := moves +1;			
-				
-			ELSIF moves > 0 THEN		
-				
-				Q_Dir_X := TRUE;		
-				moves := moves -1;		
-				Q_Move_X := NOT Q_Move_X;
-				
-			END_IF
-	
+				moves := moves +1;
+			ELSIF moves > 0 THEN
 
-			
+				Q_Dir_X := TRUE;
+				moves := moves -1;
+				Q_Move_X := NOT Q_Move_X;
+			END_IF
+
 		Y_AXIS:
-			
 			(*	---   Y_AXIS MOVE  ---	*)
 			(*	If moves < 0  	-->		Direction towards STOP (False)
 										Change Y-motor once
 										Count the move you've made.
-		
-		
+
+
 				If moves > 0	-->	   	Direction away from STOP (TRUE)
 										Change Y-motor once
 										Count the move you've made.  		*)
-			
+
 			IF moves < 0 THEN
-				
+
 				Q_Dir_Y := FALSE;
 				Q_Move_Y := NOT Q_Move_Y;
 				moves := moves +1;
-				
 			ELSIF moves > 0 THEN
-				
+
 				Q_Dir_Y := TRUE;
 				Q_Move_Y := NOT Q_Move_Y;
 				moves := moves -1;
-				
 			END_IF
-	
-				
-		
+
 		Z_AXIS:
-			
 			(*	---   Z_AXIS MOVE  ---	*)
 			(*	If moves < 0  	-->		Direction towards STOP (False)
 										Change Z-motor once
 										Count the move you've made.
-		
-		
+
+
 				If moves > 0	-->	   	Direction away from STOP (TRUE)
 										Change Z-motor once
 										Count the move you've made.  		*)
-			
+
 			IF moves < 0 THEN
-				
+
 				Q_Dir_Z := FALSE;
 				Q_Move_Z := NOT Q_Move_Z;
-				moves := moves +1;				
-				
+				moves := moves +1;
 			ELSIF moves > 0 THEN
-				
+
 				Q_Dir_Z := TRUE;
 				Q_Move_Z := NOT Q_Move_Z;
 				moves := moves -1;
-				
 			END_IF
-		
 	END_CASE
 	
 	
 END_PROGRAM
 
 
-
 PROGRAM _EXIT
-		
-	 
 END_PROGRAM
