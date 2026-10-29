@@ -1,4 +1,3 @@
-
 PROGRAM _INIT
 	
 	(*	----------   START CONDITIONS   ----------	*)
@@ -14,7 +13,15 @@ PROGRAM _INIT
 	isHoming := TRUE; 
 	isHomingDone := FALSE;
 	
+	
+	phase := HOMING;
+	homingStep := HOME_Z;
+	drawingStep := READ_CMD;
+	
+	
 END_PROGRAM
+
+
 
 PROGRAM _CYCLIC
 	
@@ -342,6 +349,8 @@ PROGRAM _CYCLIC
 	
 	
 END_PROGRAM
+
+
 
 PROGRAM _EXIT
 		

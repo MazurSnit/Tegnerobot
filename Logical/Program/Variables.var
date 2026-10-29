@@ -1,5 +1,8 @@
 VAR
-	axis : AXIS;
+	phase : PHASE; (*Describes what phase we are currently in*)
+	drawingStep : DRAW_STEP; (*Describes what step of the drawing process we are currently in*)
+	homingStep : HOMING_STEP; (*Describes what step of the homing sequence we are currently in*)
+	axis : AXIS; (*Describes what axis we are currently using*)
 END_VAR
 (*Directions*)
 VAR
