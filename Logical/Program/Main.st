@@ -2,11 +2,11 @@ PROGRAM _INIT
 	
 	(*	----------   START CONDITIONS   ----------	*)
 	
-	(*	Always start with homing sequence, before we do anything else.
-			- Start with the Z-axis (Move pen fully up, so we don't collide with the sharpener
-			- We dont know how many moves to move yet
-			- We are homing
-			- We are not done homing															*)
+	(*	Always start in the HOMING phase, before we do anything else.
+			- First homing step is HOME_Z (move pen fully up, so we don't collide with the sharpener)
+			- No moves yet
+			- isHoming = TRUE: the first homing step has not hit its endstop yet
+			- drawingStep starts at READ_CMD, ready for the DRAW phase						*)
 	
 	axis := Z_AXIS; 	
 	moves := 0; 		
@@ -42,14 +42,15 @@ PROGRAM _CYCLIC
 	
 	
 
-	(*	----------   STATE MACHINE #1 FOR AXIS  ----------	*)
+	(*	----------   STATE MACHINE #1: DECIDE (PHASES AND STEPS)  ----------	*)
 	
-	(*	Basically a glorified IF statement. 
+	(*	Decides WHAT the robot does. The outer CASE picks the phase, the inner CASE picks the step.
+		Each step sets axis and moves; state machine #2 executes the moves.
 		
-		IF axis = X_AXIS    -->   Run code in X_AXIS block.
-		IF axis = Y_AXIS    -->   Run code in Y_AXIS block.
-		IF axis = Z_AXIS    -->   Run code in Z_AXIS block.
-		IF axis = NO_AXIS   -->   Run code in NO_AXIS block.	*)
+		HOMING:  HOME_Z -> HOME_X -> HOME_Y -> Z_TO_PAPER -> (DRAW)
+		DRAW:    READ_CMD -> MOVE_PEN -> MOVE_X -> MOVE_Y -> (READ_CMD)
+		
+		Rule: moves for the next step are set ONCE, in the transition into that step.	*)
 	
 	CASE (phase) OF 		
 	
@@ -144,191 +145,79 @@ PROGRAM _CYCLIC
 		
 			
 		DRAW:
+		
 			
 			CASE (drawingStep) OF
+				
+				READ_CMD: 
+					IF FIND(syntaxSeq, '|') > 0 THEN
+						penAction := LEFT(syntaxSeq, 1);
+						commaPos  := FIND(syntaxSeq, ',');
+						barPos    := FIND(syntaxSeq, '|');
+				
+						(* Target pos is defined with MID(string, length, start).
+				
+						X length: Comma pos -2 (Subtract action AND comma pos)
+						X start: 2 (After action)
+				
+						Y length: Bar pos - comma pos - 1
+						Y start: Comma + 1      								*)							
+				
+						targetPosX := STRING_TO_INT( MID(syntaxSeq, commaPos - 2, 2) );
+						targetPosY := STRING_TO_INT( MID(syntaxSeq, barPos - commaPos - 1, commaPos + 1) );
 			
+						(* Clear out the string	*)
+						syntaxSeq := DELETE(syntaxSeq, barPos, 1);
+						
+						drawingStep := MOVE_PEN;
+					END_IF
+					
+				
+				MOVE_PEN:
+					axis := Z_AXIS;
+					
+					IF (penAction = 'D') AND isPenUp THEN
 			
+						moves := penSteps;
+						isPenUp := FALSE;
+	
+					ELSIF (penAction = 'U') AND NOT isPenUp THEN
+			
+						moves := -penSteps;
+						isPenUp := TRUE;
+						Q_Disable_Z := FALSE;
+					END_IF
+				
+					IF (moves = 0) THEN
+						drawingStep := MOVE_X;
+						
+						moves := (targetPosX - posX) * stepsPerPixel;
+						posX := targetPosX;				
+						axis := X_AXIS;
+					END_IF
+					
+				MOVE_X:
+					
+					
+					IF (moves = 0) THEN
+						drawingStep := MOVE_Y;
+						
+						moves := (targetPosY - posY) * stepsPerPixel;
+						posY := targetPosY;				
+						axis := Y_AXIS;
+					END_IF
+				
+				MOVE_Y: 
+					
+					
+					IF (moves = 0) THEN
+						drawingStep := READ_CMD;
+					END_IF
 			
 			
 			END_CASE
 		
 	END_CASE
-	
-				
-			
-			
-		(*Z_AXIS:
-				---   Z-HOMING SEQUENCE   ---	
-				IF isHoming = TRUE   -->   Define direction, so we MOVE towards the endstop.
-				Add negative moves, as we move towards endstop.  								
-			
-			IF isHoming THEN
-				Q_Dir_Z := FALSE; 
-				moves := -100;
-			END_IF
-				
-			
-				---   Z-END STOP SEQUENCE   ---	
-				IF Z-ENDSTOP is engaged  -->   Stop homing, enable axis again (Was disabled in safety), add 100 moves. 
-			
-			IF(NOT I_Endstop_Z) THEN
-				isHoming := FALSE;
-				Q_Disable_Z:= FALSE;
-				moves := 100; 
-				 		
-
-				---  Z-AXIS: MOVES = 0   ---	
-				IF Homing is NOT done   -->   We need TO home X-axis
-				IF Homing is done 	    -->   Calculate next X position and change to X-axis   
-				
-			ELSIF moves = 0 THEN
-				IF isHomingDone THEN
-					moves := (targetPosX - posX) * stepsPerPixel;
-					posX := targetPosX;
-					axis := X_AXIS;
-				ELSE
-					isHoming := TRUE;
-					axis := X_AXIS;
-				END_IF
-			END_IF
-
-
-			
-		X_AXIS:
-				---   X-HOMING SEQUENCE   ---	
-				IF isHoming = TRUE   -->   Define direction, so we MOVE towards the endstop.
-				Add negative moves, as we move towards endstop.  								
-			
-			IF isHoming THEN		
-				Q_Dir_X := FALSE;
-				moves := -100;
-			END_IF
-			
-
-				---   X-END STOP SEQUENCE   ---	
-				IF X-ENDSTOP is engaged  -->   Stop homing, enable axis again (Was disabled in safety), add 9000 moves.
-				9000 moves is our new Y = 0, defined when homing is done.  
-			
-			IF(NOT I_Endstop_X) THEN
-				isHoming := FALSE;
-				Q_Disable_X:= FALSE;
-				moves := 9000;
-				
-	
-				---  X-AXIS: MOVES = 0   --- 
-				IF Homing is NOT done   -->   We need TO home Y-axis
-				IF Homing is done 	    -->   Calculate next Y position and change to Y-axis   
-			
-			ELSIF moves = 0 THEN
-				IF isHomingDone THEN
-					moves := (targetPosY - posY) * stepsPerPixel;
-					posY := targetPosY;
-					axis := Y_AXIS;
-				ELSE
-					isHoming := TRUE;
-					axis := Y_AXIS;
-				END_IF
-			END_IF
-			
-		
-		
-		Y_AXIS:
-				---   Y-HOMING SEQUENCE   ---	
-				IF isHoming = TRUE   -->   Define direction, so we MOVE towards the endstop.
-				Add negative moves, as we move towards endstop.  								
-			
-			IF isHoming THEN
-				Q_Dir_Y := FALSE;
-				moves := -100;
-			END_IF
-			
-			
-				---   Y-END STOP SEQUENCE   ---	
-				IF X-ENDSTOP is engaged  -->   Stop homing, enable axis again (Was disabled in safety), add 9000 moves.
-				2000 moves is our new Y = 0. 
-			
-			IF(NOT I_Endstop_Y) THEN 
-				isHoming := FALSE;
-				Q_Disable_Y:= FALSE;
-				moves := 2000;
-				
-			
-				---  Y-AXIS: MOVES = 0   --- 
-				IF Homing is NOT done   -->   X & Y are now at starting positions: posX=0, posY=0.
-											  Move 8900 steps down on Z-axis, so the pen is just above the paper.
-											  Set this position to posZ=0 and define tagert positions.
-											  Start pencil sharpener
-				
-				IF Homing is done   -->   Change axis to NO_AXIS and begin to draw.   
-				
-			ELSIF moves = 0 THEN
-				IF isHomingDone THEN
-					axis := NO_AXIS;
-				ELSE
-					isHoming := FALSE;
-					isHomingDone := TRUE;
-					posX := 0;
-					posY := 0;
-					timer(IN := FALSE, PT := T#3s);
-					Q_Enable_Sharpner := TRUE;
-					moves := 9000;
-					axis := Z_AXIS;
-					isPenUp := TRUE;
-					targetPosX := 0;
-					targetPosY := 0;
-				END_IF
-			END_IF
-			
-			
-			
-		NO_AXIS:
-				---   NO_AXIS READ STRING   ---	
-				Define penAction, commaPos AND barPos from the string, IF the syntax is complete segment (Includes a |).	
-			
-			IF FIND(syntaxSeq, '|') > 0 THEN
-				penAction := LEFT(syntaxSeq, 1);
-				commaPos  := FIND(syntaxSeq, ',');
-				barPos    := FIND(syntaxSeq, '|');
-				
-					Target pos is defined with MID(string, length, start).
-				
-					X length: Comma pos -2 (Subtract action and comma pos)
-					X start: 2 (After action)
-				
-					Y length: Bar pos - comma pos - 1
-					Y start: Comma + 1      								
-				
-				targetPosX := STRING_TO_INT( MID(syntaxSeq, commaPos - 2, 2) );
-				targetPosY := STRING_TO_INT( MID(syntaxSeq, barPos - commaPos - 1, commaPos + 1) );
-				
-					Clear out the string	
-				syntaxSeq := DELETE(syntaxSeq, barPos, 1);
-			
-
-				 Checks AND corrects the height OF the pen.  
-		
-				IF (penAction = 'D') AND isPenUp THEN
-					
-					moves := penSteps;
-					isPenUp := FALSE;
-
-				ELSIF (penAction = 'U') AND NOT isPenUp THEN
-					
-					moves := -penSteps;
-					isPenUp := TRUE;
-					Q_Disable_Z := FALSE;
-				END_IF
-				
-		
-				axis := Z_AXIS;
-			END_IF
-		
-
-			 D: Down (Away from stop = postive moves).
-   			   U: UP (Towards stop = negative moves).
-   			   IF the pen is already at the right height, then do nothing. *) 
-		
-		
 		
 
 			
@@ -355,13 +244,13 @@ PROGRAM _CYCLIC
 
 	
 	
-	(*	----------   STATE MACHINE #2 FOR AXIS  ----------	*)
+	(*	----------   STATE MACHINE #2: EXECUTE (MOVE ONE AXIS)  ----------	*)
 	
-	(*	Basically a glorified IF statement. 
+	(*	Executes the moves decided by state machine #1. One move (pulse toggle) per cycle on the axis in 'axis'.
 		
-		IF axis = X_AXIS    -->   Run code in X_AXIS block.
-		IF axis = Y_AXIS    -->   Run code in Y_AXIS block.
-		IF axis = Z_AXIS    -->   Run code in Z_AXIS block.	*)
+		IF axis = X_AXIS    -->   Move X-motor.
+		IF axis = Y_AXIS    -->   Move Y-motor.
+		IF axis = Z_AXIS    -->   Move Z-motor.	*)
 	
 	
 	
@@ -398,7 +287,7 @@ PROGRAM _CYCLIC
 			
 		Y_AXIS:
 			
-			(*	---   X_AXIS MOVE  ---	*)
+			(*	---   Y_AXIS MOVE  ---	*)
 			(*	If moves < 0  	-->		Direction towards STOP (False)
 										Change Y-motor once
 										Count the move you've made.
@@ -426,7 +315,7 @@ PROGRAM _CYCLIC
 		
 		Z_AXIS:
 			
-			(*	---   X_AXIS MOVE  ---	*)
+			(*	---   Z_AXIS MOVE  ---	*)
 			(*	If moves < 0  	-->		Direction towards STOP (False)
 										Change Z-motor once
 										Count the move you've made.
