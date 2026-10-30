@@ -314,7 +314,7 @@ PROGRAM _CYCLIC
 						needsSharpening := FALSE;
 
 						phase := SHARPEN;
-						drawnPixelCounter.reset := FALSE;
+						drawnPixelCounter(posX := posX, targetPosX := targetPosX, reset := TRUE);
 						sharpeningStep := Z_UP_BEFORE_SHARPEN;
 
 						
