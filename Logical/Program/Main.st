@@ -314,7 +314,9 @@ PROGRAM _CYCLIC
 						needsSharpening := FALSE;
 
 						phase := SHARPEN;
+						drawnPixelCounter.reset := FALSE;
 						sharpeningStep := Z_UP_BEFORE_SHARPEN;
+
 						
 					ELSIF FIND(syntaxSeq, '|') > 0 THEN
 						penAction := LEFT(syntaxSeq, 1);
@@ -355,11 +357,23 @@ PROGRAM _CYCLIC
 					IF (moves = 0) THEN
 						drawingStep := MOVE_X;
 
+						IF (NOT isPenUp) THEN
+							drawnPixelCounter(posX := posX, targetPosX := targetPosX, reset := FALSE);
+							
+							IF drawnPixelCounter.pixelLimitReached THEN
+								needsSharpening := TRUE;
+							END_IF
+						END_IF
+						
+						
 						moves := (targetPosX - posX) * stepsPerPixel;
 						posX := targetPosX;
-						axis := X_AXIS;
+						axis := X_AXIS;	
+							
 					END_IF
 
+					
+					
 				MOVE_X:
 					IF (moves = 0) THEN
 						drawingStep := MOVE_Y;

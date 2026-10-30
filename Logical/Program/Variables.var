@@ -30,6 +30,7 @@ VAR
 END_VAR
 (*Timer & sharpener*)
 VAR
+	drawnPixelCounter : DrawnPixelCounter; (*Counts how many pixels the pen has drawn*)
 	sharpeningStep : SHARPEN_STEP; (*Describes what step of the sharpening process we are currently in*)
 	timer : TON; (*Timer for sharpener*)
 	savedPenUp : BOOL;
