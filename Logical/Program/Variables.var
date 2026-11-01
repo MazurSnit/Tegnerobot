@@ -55,7 +55,11 @@ VAR
 	penAction : STRING[1]; (*Pen action: U / D*)
 	commaPos : INT; (*Position of ',' in syntaxSeq*)
 	barPos : INT; (*Position of '|' in syntaxSeq*)
-	syntaxSeq : STRING[80]; (*Syntax sequence*)
+	cmdIndexMax : INT; (*Max number of commands in CMD array*)
+	cmdArray : ARRAY[1..1000] OF STRING[11]; (*CMD array - Receive from JAVA*)
+	cmdIndex : INT; (*CMD index - What command are we reading in the array*)
+	isDrawingDone : BOOL; (*True, when drawing is done. False when still drawing.*)
+	cmdString : STRING[11]; (*Syntax sequence string*)
 END_VAR
 (*Pen information*)
 VAR
@@ -64,7 +68,7 @@ VAR
 	isPenUp : BOOL; (*Check: Is the pen up?*)
 END_VAR
 VAR CONSTANT
-	penSteps : INT := 200; (*Steps fra over papiret til på papiret*)
+	penSteps : INT := 200; (*Steps from above the paper to the paper*)
 END_VAR
 VAR
 	savedPosX : INT;

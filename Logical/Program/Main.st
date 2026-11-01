@@ -25,6 +25,9 @@ PROGRAM _INIT
 	resumeStep := X_TO_SAVED;
 	needsSharpening := FALSE;
 	
+	
+	cmdIndexMax := SIZEOF(cmdArray) / SIZEOF(cmdArray[1]);
+	cmdIndex := 1;
 END_PROGRAM
 
 
@@ -306,7 +309,9 @@ PROGRAM _CYCLIC
 					
 		DRAW:
 			CASE (drawingStep) OF
+				
 				READ_CMD:
+					
 					IF needsSharpening THEN
 						savedPosX := posX;
 						savedPosY := posY;
@@ -318,10 +323,21 @@ PROGRAM _CYCLIC
 						sharpeningStep := Z_UP_BEFORE_SHARPEN;
 
 						
-					ELSIF FIND(syntaxSeq, '|') > 0 THEN
-						penAction := LEFT(syntaxSeq, 1);
-						commaPos  := FIND(syntaxSeq, ',');
-						barPos    := FIND(syntaxSeq, '|');
+					ELSIF (cmdString = '') AND (cmdArray[cmdIndex] <> '') THEN
+						isDrawingDone := FALSE;
+						
+						cmdString := cmdArray[cmdIndex];
+						cmdArray[cmdIndex] := '';
+						
+						IF (cmdIndex + 1 <= cmdIndexMax) THEN
+							cmdIndex := cmdIndex +1;
+						END_IF
+													
+						
+					ELSIF FIND(cmdString, '|') > 0 THEN
+						penAction := LEFT(cmdString, 1);
+						commaPos  := FIND(cmdString, ',');
+						barPos    := FIND(cmdString, '|');
 
 						(* Target pos is defined with MID(string, length, start).
 
@@ -331,15 +347,23 @@ PROGRAM _CYCLIC
 						Y length: Bar pos - comma pos - 1
 						Y start: Comma + 1      								*)
 
-						targetPosX := STRING_TO_INT( MID(syntaxSeq, commaPos - 2, 2) );
-						targetPosY := STRING_TO_INT( MID(syntaxSeq, barPos - commaPos - 1, commaPos + 1) );
+						targetPosX := STRING_TO_INT( MID(cmdString, commaPos - 2, 2) );
+						targetPosY := STRING_TO_INT( MID(cmdString, barPos - commaPos - 1, commaPos + 1) );
 
 						(* Clear out the string	*)
-						syntaxSeq := DELETE(syntaxSeq, barPos, 1);
+						cmdString := '';
 
 						drawingStep := MOVE_PEN;
+						
+					ELSIF (NOT isDrawingDone) AND ((cmdArray[cmdIndex] = '') OR (cmdIndex = cmdIndexMax)) THEN
+						cmdIndex := 1;
+						cmdString := 'U0,0|';
+						isDrawingDone := TRUE;
+						
 					END_IF
 
+					
+					
 				MOVE_PEN:
 					axis := Z_AXIS;
 
