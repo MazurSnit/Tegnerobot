@@ -2,32 +2,50 @@ PROGRAM _INIT
 
 	(*	----------   START CONDITIONS   ----------	*)
 
-	(*	Always start in the HOMING phase, before we do anything else.
-			- First homing step is HOME_Z (move pen fully up, so we don't collide with the sharpener)
-			- No moves yet
-			- isHoming = TRUE: the first homing step has not hit its endstop yet
-			- drawingStep starts at READ_CMD, ready for the DRAW phase						*)
-
+	phase := HOMING;
+	
+	
+	(*	---   Homing start conditions   ---   *)
+	
+	homingStep := HOME_Z;
+	
+	isHoming := TRUE;
 	axis := Z_AXIS;
 	moves := 0;
-	isHoming := TRUE;
-
-	phase := HOMING;
-	homingStep := HOME_Z;
-	drawingStep := READ_CMD;
-
+	
+	
+	(*	---   Sharpen   ---	*)
+	
+	sharpeningStep := Z_UP_BEFORE_SHARPEN;
+	
+	needsSharpening := FALSE;
 	timer(IN := FALSE, PT := T#3s);
 	
+	
+	(*	---   Calibrate   ---	 *)
+	
+	calibrationStep := X_TO_ZERO;
+	
+	
+	(*	---   Resume (Saved pos)   --- 	*)
+		
+	resumeStep := X_TO_SAVED;
 	
 	savedPosX := 0;
 	savedPosY := 0;
 	savedPenUp := TRUE;
-	resumeStep := X_TO_SAVED;
-	needsSharpening := FALSE;
 	
 	
-	cmdIndexMax := SIZEOF(cmdArray) / SIZEOF(cmdArray[1]);
+	(*	---   Draw   --- *)
+	
+	drawingStep := READ_CMD;
+	
 	cmdIndex := 1;
+	cmdIndexMax := SIZEOF(cmdArray) / SIZEOF(cmdArray[1]);
+	cmdString := '';
+	isDrawingDone := FALSE;
+	
+	
 END_PROGRAM
 
 
@@ -36,8 +54,9 @@ PROGRAM _CYCLIC
 
 	(*	----------   SAFETY STOP   ----------	*)
 
-	(*	All endstops are NC (Normally closed = TRUE when no input). This means IF they are FALSE, the endstop is engaged.
-		IF the endstop is engaged, then we shut off the axis, so nothing breaks.											*)
+	(*	All endstops are NC (Normally closed = TRUE when no input). 
+		This means IF they are FALSE, the endstop is engaged.
+		IF the endstop is engaged, then we shut off the axis, so nothing breaks.  *)
 
 	IF(NOT I_Endstop_X)THEN
 		Q_Disable_X := TRUE;
@@ -48,18 +67,26 @@ PROGRAM _CYCLIC
 	IF(NOT I_Endstop_Z)THEN
 		Q_Disable_Z := TRUE;
 	END_IF
+	
+	
+	
+	(*	----------   STATE MACHINE #1: DECIDE (PHASES AND PHASE-STEPS)  ----------	*)
 
-	(*	----------   STATE MACHINE #1: DECIDE (PHASES AND STEPS)  ----------	*)
-
-	(*	Decides what the robot does. The outer CASE picks the phase, the inner CASE picks the step.
+	(*	This statemachine is a CASE in CASE setup. 
+		Outer CASE decides the PHASE. Inner CASE decides the PHASE-STEP.
 		Each step sets axis and moves; state machine #2 executes the moves.
+	
+		HOMING:  HOME_Z  -->  HOME_X  -->  HOME_Y  -->  Z_TO_PAPER  -->  (DRAW)
+		SHARPEN: Z_UP_BEFORE_SHARPEN  -->  X_TO_SHARPENER  -->  Z_INTO_SHARPENER  -->  SHARPENING  -->  Z_OUT_OF_SHARPENER  -->  (CALIBRATE)
+		CALIBRATE: X_TO_ZERO  -->  Y_TO_ZERO  -->  Z_TO_PAPER_STOP  -->  Z_LIFT  -->  (RESUME)
+		RESUME:  X_TO_SAVED  -->  Y_TO_SAVED  -->  PEN_TO_SAVED  -->  (DRAW)
+		DRAW:    READ_CMD  -->  MOVE_PEN  -->  MOVE_X  -->  MOVE_Y  -->  (READ_CMD) / (SHARPEN) 												*)
 
-		HOMING:  HOME_Z -> HOME_X -> HOME_Y -> Z_TO_PAPER -> (DRAW)
-		DRAW:    READ_CMD -> MOVE_PEN -> MOVE_X -> MOVE_Y -> (READ_CMD)
-
-		Rule: moves for the next step are set ONCE, in the transition into that step.	*)
-
+	
 	CASE (phase) OF
+		
+		(*	----- HOMING -----	*)
+		
 		HOMING:
 			CASE (homingStep) OF
 				HOME_Z:
@@ -117,6 +144,9 @@ PROGRAM _CYCLIC
 
 			END_CASE
 
+			
+		(*	-----   SHARPEN   ---	*)
+			
 		SHARPEN:
 			CASE (sharpeningStep) OF
 				
@@ -161,9 +191,6 @@ PROGRAM _CYCLIC
 					END_IF
 
 				SHARPENING:
-					(*	----------   PENCIL SHARPENER   ----------	*)
-					(* 	The timer runs as long as the sharpener is on.
-					After 3s the sharpener is shut off and the timer is reset. *)
 
 					IF Q_Enable_Sharpner THEN
 						timer(IN := TRUE);
@@ -188,9 +215,10 @@ PROGRAM _CYCLIC
 						Q_Disable_Z:= FALSE;
 						moves := 100;
 					ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
+						phase := CALIBRATE;
+						
 						isHoming := TRUE;
 						sharpeningStep := Z_UP_BEFORE_SHARPEN;
-						phase := CALIBRATE;
 						calibrationStep := X_TO_ZERO;
 						
 						axis := X_AXIS;
@@ -199,6 +227,10 @@ PROGRAM _CYCLIC
 					END_IF
 			END_CASE
 
+		
+			
+		(*	-----   CALIBRATE   ---	*)	
+			
 		CALIBRATE:
 			
 			CASE (calibrationStep) OF
@@ -237,7 +269,6 @@ PROGRAM _CYCLIC
 						Q_Disable_Z := FALSE;
 						
 					END_IF
-
 				
 	
 				Z_LIFT:
@@ -254,11 +285,13 @@ PROGRAM _CYCLIC
 						moves := (savedPosX - posX) * stepsPerPixel;
 						posX := savedPosX;
 					END_IF
-				
 			
 			END_CASE
 			
-				
+
+			
+		(*	-----   RESUME   ---	*)
+			
 		RESUME:
 			
 			CASE (resumeStep) OF
@@ -288,9 +321,6 @@ PROGRAM _CYCLIC
 						END_IF
 						
 					END_IF
-					
-					
-				
 						
 				
 				PEN_TO_SAVED:
@@ -305,7 +335,8 @@ PROGRAM _CYCLIC
 			END_CASE
 			
 			
-					
+
+		(*	-----   DRAW   ---	*)
 					
 		DRAW:
 			CASE (drawingStep) OF
@@ -363,7 +394,6 @@ PROGRAM _CYCLIC
 					END_IF
 
 					
-					
 				MOVE_PEN:
 					axis := Z_AXIS;
 
@@ -412,35 +442,45 @@ PROGRAM _CYCLIC
 						drawingStep := READ_CMD;
 					END_IF
 			END_CASE
+		
 	END_CASE
 
+	
+	
 	(*	----------   PENCIL FORCE   ----------	*)
-	(* 	If the ENDSTOP PEN is engaged and the Z-axis is true (Away from stop) -->   Turn off the Z-axis, so we don't ruin our pen. *)
+	(* 	If the ENDSTOP PEN is engaged and the Z-axis is TRUE (Away from stop) 
+	    -->  Turn off the Z-axis, so we don't ruin our pen. *)
 
 	IF (NOT I_Endstop_Pen) AND Q_Dir_Z THEN
 		Q_Disable_Z := TRUE;
 	END_IF
 
+	
+	
+	
 	(*	----------   STATE MACHINE #2: EXECUTE (MOVE ONE AXIS)  ----------	*)
 
-	(*	Executes the moves decided by state machine #1. One move (pulse toggle) per cycle on the axis in 'axis'.
+	(*	Executes the moves decided by state machine #1. One move (toggle) per cycle on the axis in 'axis'.
 
 		IF axis = X_AXIS    -->   Move X-motor.
 		IF axis = Y_AXIS    -->   Move Y-motor.
-		IF axis = Z_AXIS    -->   Move Z-motor.	*)
+		IF axis = Z_AXIS    -->   Move Z-motor.																*)
 
+	
 	CASE(axis) OF
+		
+		(*	---   X_AXIS MOVE  ---	*)
+		(*	If moves < 0  	-->		Direction towards STOP (False)
+		Change X-motor once
+		Count the move you've made.
+
+
+		If moves > 0	-->	   	Direction away from STOP (TRUE)
+		Change X-motor once
+		Count the move you've made.  		*)
+
 		X_AXIS:
-			(*	---   X_AXIS MOVE  ---	*)
-			(*	If moves < 0  	-->		Direction towards STOP (False)
-										Change X-motor once
-										Count the move you've made.
-
-
-				If moves > 0	-->	   	Direction away from STOP (TRUE)
-										Change X-motor once
-										Count the move you've made.  		*)
-
+			
 			IF moves < 0 THEN
 
 				Q_Dir_X := FALSE;
@@ -453,16 +493,11 @@ PROGRAM _CYCLIC
 				Q_Move_X := NOT Q_Move_X;
 			END_IF
 
+			
+			
+		(*	---   Y_AXIS MOVE  ---	*)
+			
 		Y_AXIS:
-			(*	---   Y_AXIS MOVE  ---	*)
-			(*	If moves < 0  	-->		Direction towards STOP (False)
-										Change Y-motor once
-										Count the move you've made.
-
-
-				If moves > 0	-->	   	Direction away from STOP (TRUE)
-										Change Y-motor once
-										Count the move you've made.  		*)
 
 			IF moves < 0 THEN
 
@@ -476,17 +511,12 @@ PROGRAM _CYCLIC
 				moves := moves -1;
 			END_IF
 
+		
+			
+		(*	---   Z_AXIS MOVE  ---	*)
+			
 		Z_AXIS:
-			(*	---   Z_AXIS MOVE  ---	*)
-			(*	If moves < 0  	-->		Direction towards STOP (False)
-										Change Z-motor once
-										Count the move you've made.
-
-
-				If moves > 0	-->	   	Direction away from STOP (TRUE)
-										Change Z-motor once
-										Count the move you've made.  		*)
-
+			
 			IF moves < 0 THEN
 
 				Q_Dir_Z := FALSE;
@@ -498,11 +528,14 @@ PROGRAM _CYCLIC
 				Q_Move_Z := NOT Q_Move_Z;
 				moves := moves -1;
 			END_IF
+		
 	END_CASE
+	
 	
 	
 END_PROGRAM
 
 
 PROGRAM _EXIT
+	
 END_PROGRAM

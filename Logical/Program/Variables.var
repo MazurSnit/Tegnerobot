@@ -1,84 +1,76 @@
+(*State machine*)
 VAR
-	phase : PHASE; (*Describes what phase we are currently in*)
-	drawingStep : DRAW_STEP; (*Describes what step of the drawing process we are currently in*)
-	homingStep : HOMING_STEP; (*Describes what step of the homing sequence we are currently in*)
-	axis : AXIS; (*Describes what axis we are currently using*)
-	resumeStep : RESUME_STEP;
+	axis : AXIS; (*Describes what AXIS we are currently using*)
+	phase : PHASE; (*Describes what PHASE we are currently in*)
+	homingStep : HOMING_STEP; (*Describes what step of the HOMING sequence we are currently in*)
+	sharpeningStep : SHARPEN_STEP; (*Describes what step of the SHARPENING process we are currently in*)
+	calibrationStep : CALIBRATE_STEP; (*Describes what step of the CALIBRATION process we are currently in*)
+	resumeStep : RESUME_STEP; (*Describes what step of the RESUME process we are currently in*)
+	drawingStep : DRAW_STEP; (*Describes what step of the DRAWING process we are currently in*)
 END_VAR
-(*Directions*)
+(*Hardware inputs*)
 VAR
-	Q_Dir_X : BOOL; (*Set The direction of the X axis. True means away from endstop, FALSE is towards endstop*)
-	Q_Dir_Y : BOOL; (*Set The direction of the Y axis. True means away from endstop, FALSE is towards endstop*)
-	Q_Dir_Z : BOOL; (*Set The direction of the Z axis. True means away from endstop, FALSE is towards endstop*)
+	I_Endstop_X : BOOL; (*The End stop of the X axis is NC. Default TRUE, and only FALSE when triggered*)
+	I_Endstop_Y : BOOL; (*The End stop of the Y axis is NC.  Default TRUE, and only FALSE when triggered*)
+	I_Endstop_Z : BOOL; (*The End stop of the Z axis is NC. Default TRUE, and only FALSE when triggered*)
+	I_Endstop_Pen : BOOL; (*The End stop of the pen is NC. Default TRUE, and only FALSE when triggered*)
 END_VAR
-(*Disable axis*)
+(*Hardware outputs*)
 VAR
-	Q_Disable_X : BOOL; (*If True all moves send to X axis is ignored*)
-	Q_Disable_Y : BOOL; (*If True all moves send to Y axis is ignored*)
-	Q_Disable_Z : BOOL; (*If True all moves send to Z axis is ignored*)
+	Q_Disable_X : BOOL; (*If TRUE all moves send to X axis is ignored*)
+	Q_Disable_Y : BOOL; (*If TRUE all moves send to Y axis is ignored*)
+	Q_Disable_Z : BOOL; (*If TRUE all moves send to Z axis is ignored*)
+	Q_Enable_Sharpner : BOOL; (*The sharpener is ON when TRUE*)
+	Q_Dir_X : BOOL; (*Set the direction of the X axis. TRUE means away from endstop, FALSE is towards endstop*)
+	Q_Dir_Y : BOOL; (*Set the direction of the Y axis. TRUE means away from endstop, FALSE is towards endstop*)
+	Q_Dir_Z : BOOL; (*Set the direction of the Z axis. TRUE means away from endstop, FALSE is towards endstop*)
+	Q_Move_X : BOOL; (*Toggle this variable FALSE --> TRUE to make the X axis move 1 step*)
+	Q_Move_Z : BOOL; (*Toggle this variable FALSE --> TRUE to make the Z axis move 1 step*)
+	Q_Move_Y : BOOL; (*Toggle this variable FALSE --> TRUE to make the Y axis move 1 step*)
 END_VAR
-(*Move step*)
+(*Movement*)
 VAR
-	moves : INT;
-	Q_Move_X : BOOL; (*Toggel this variable False->True to make the X axis move 1 step*)
-	Q_Move_Z : BOOL; (*Toggel this variable False->True to make the Z axis move 1 step*)
-	Q_Move_Y : BOOL; (*Toggel this variable False->True to make the Y axis move 1 step*)
+	moves : INT; (*Counter for moving motors*)
+	isHoming : BOOL; (*TRUE, when homing the AXIS'*)
 END_VAR
-(*Calibration*)
+(*Position*)
 VAR
-	calibrationStep : CALIBRATE_STEP; (*Describes what step of the calibration process we are currently in*)
+	posX : INT; (*Current X position of pen*)
+	posY : INT; (*Current Y position of pen*)
+	isPenUp : BOOL; (*The pen is UP when TRUE*)
+	targetPosX : INT; (*Target position X*)
+	targetPosY : INT; (*Target position Y*)
 END_VAR
-(*Timer & sharpener*)
+(*Saved position*)
+VAR
+	savedPosX : INT; (*X position backup, used when SHARPEN/CALIBRATE overwrites posX*)
+	savedPosY : INT; (*Y position backup, used when SHARPEN/CALIBRATE overwrites posY*)
+	savedPenUp : BOOL; (*PenUp backup, used when SHARPEN/CALIBRATE overwrites isPenUp*)
+END_VAR
+(*Sharpening*)
 VAR
 	drawnPixelCounter : DrawnPixelCounter; (*Counts how many pixels the pen has drawn*)
-	sharpeningStep : SHARPEN_STEP; (*Describes what step of the sharpening process we are currently in*)
 	timer : TON; (*Timer for sharpener*)
-	savedPenUp : BOOL;
 END_VAR
 VAR CONSTANT
-	sharpenerPosX : INT := -81;
+	sharpenerPosX : INT := -81; (*X pos for SHARPENER in pen coordinate system*)
 END_VAR
 VAR
-	needsSharpening : BOOL;
-	Q_Enable_Sharpner : BOOL; (*Start The Sharpner when True*)
+	needsSharpening : BOOL; (*TRUE, when pen need sharpening*)
 END_VAR
-(*Endstop*)
+(*Read commands*)
 VAR
-	I_Endstop_X : BOOL; (*The End stop of the X axis is NC (Default true, and only false when triggered)*)
-	I_Endstop_Y : BOOL; (*The End stop of the Y axis is NC  (Default true, and only false when triggered)*)
-	I_Endstop_Z : BOOL; (*The End stop of the Z axis is NC  (Default true, and only false when triggered)*)
-	I_Endstop_Pen : BOOL; (*The End stop of the pen is NC     (Default true, and only false when triggered)*)
-	isHoming : BOOL;
-END_VAR
-(*Read syntax*)
-VAR
+	cmdArray : ARRAY[1..1000] OF STRING[11]; (*CMD array. Receive from JAVA*)
+	cmdIndex : INT; (*CMD index. What command are we reading in the array*)
+	cmdIndexMax : INT; (*Max number of commands in CMD array*)
+	cmdString : STRING[11]; (*Syntax sequence string*)
 	penAction : STRING[1]; (*Pen action: U / D*)
 	commaPos : INT; (*Position of ',' in syntaxSeq*)
 	barPos : INT; (*Position of '|' in syntaxSeq*)
-	cmdIndexMax : INT; (*Max number of commands in CMD array*)
-	cmdArray : ARRAY[1..1000] OF STRING[11]; (*CMD array - Receive from JAVA*)
-	cmdIndex : INT; (*CMD index - What command are we reading in the array*)
 	isDrawingDone : BOOL; (*True, when drawing is done. False when still drawing.*)
-	cmdString : STRING[11]; (*Syntax sequence string*)
 END_VAR
-(*Pen information*)
-VAR
-	posX : INT; (*Pen current position X*)
-	posY : INT; (*Pen current position Y*)
-	isPenUp : BOOL; (*Check: Is the pen up?*)
-END_VAR
+(*Constants*)
 VAR CONSTANT
 	penSteps : INT := 200; (*Steps from above the paper to the paper*)
-END_VAR
-VAR
-	savedPosX : INT;
-	savedPosY : INT;
-END_VAR
-VAR CONSTANT
 	stepsPerPixel : INT := 100; (*Steps per pixel*)
-END_VAR
-(*Target information*)
-VAR
-	targetPosX : INT; (*Pen target position X*)
-	targetPosY : INT; (*Pen target position Y*)
 END_VAR
