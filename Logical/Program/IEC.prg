@@ -7,5 +7,9 @@
     <File Description="Local variables" Private="true">Variables.var</File>
     <File Private="true">LocalFunctions.fun</File>
     <File>DrawnPixelCounter.st</File>
+    <File>TcpServer.st</File>
+    <File>SM1.st</File>
+    <File>SafetyCheck.st</File>
+    <File>SM2.st</File>
   </Files>
 </Program>
