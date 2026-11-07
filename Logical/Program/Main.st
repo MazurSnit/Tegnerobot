@@ -53,23 +53,7 @@ END_PROGRAM
 
 PROGRAM _CYCLIC
 
-	(*	----------   SAFETY STOP   ----------	*)
 
-	(*	All endstops are NC (Normally closed = TRUE when no input). 
-		This means IF they are FALSE, the endstop is engaged.
-		IF the endstop is engaged, then we shut off the axis, so nothing breaks.  *)
-
-	IF(NOT I_Endstop_X)THEN
-		Q_Disable_X := TRUE;
-	END_IF
-	IF(NOT I_Endstop_Y)THEN
-		Q_Disable_Y := TRUE;
-	END_IF
-	IF(NOT I_Endstop_Z)THEN
-		Q_Disable_Z := TRUE;
-	END_IF
-	
-	
 	
 	(*	----------   STATE MACHINE #1: DECIDE (PHASES AND PHASE-STEPS)  ----------	*)
 
@@ -78,7 +62,7 @@ PROGRAM _CYCLIC
 	Each step sets axis and moves; state machine #2 executes the moves.
 	
 		TCP: Open server --> Wait for client to connect --> Receive msg --> Send same msg back --> Wait for new msg/Close if client disconnects
-		HOMING:  HOME_Z  -->  HOME_X  -->  HOME_Y  -->  Z_TO_PAPER  -->  (DRAW)
+		HOMING:  HOME_Z  -->  HOME_X  -->  HOME_Y  -->  (DRAW)
 		SHARPEN: Z_UP_BEFORE_SHARPEN  -->  X_TO_SHARPENER  -->  Z_INTO_SHARPENER  -->  SHARPENING  -->  Z_OUT_OF_SHARPENER  -->  (CALIBRATE)
 		CALIBRATE: X_TO_ZERO  -->  Y_TO_ZERO  -->  Z_TO_PAPER_STOP  -->  Z_LIFT  -->  (RESUME)
 		RESUME:  X_TO_SAVED  -->  Y_TO_SAVED  -->  PEN_TO_SAVED  -->  (DRAW)
@@ -158,7 +142,6 @@ PROGRAM _CYCLIC
 
 					IF (NOT I_Endstop_Z) THEN
 						isHoming := FALSE;
-						Q_Disable_Z:= FALSE;
 						moves := 100;
 					ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
 						isHoming := TRUE;
@@ -174,7 +157,6 @@ PROGRAM _CYCLIC
 
 					IF (NOT I_Endstop_X) THEN
 						isHoming := FALSE;
-						Q_Disable_X:= FALSE;
 						moves := 900;
 					ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
 						isHoming := TRUE;
@@ -191,7 +173,6 @@ PROGRAM _CYCLIC
 
 					IF (NOT I_Endstop_Y) THEN
 						isHoming := FALSE;
-						Q_Disable_Y:= FALSE;
 						moves := 2000;
 					ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
 						phase := SHARPEN;
@@ -211,7 +192,6 @@ PROGRAM _CYCLIC
 			CASE (sharpeningStep) OF
 				
 				Z_UP_BEFORE_SHARPEN:
-					Q_Disable_Z := FALSE;
 					axis := Z_AXIS;
 
 					IF isHoming THEN
@@ -220,7 +200,6 @@ PROGRAM _CYCLIC
 
 					IF (NOT I_Endstop_Z) THEN
 						isHoming := FALSE;
-						Q_Disable_Z:= FALSE;
 						moves := 100;
 					ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
 						isHoming := TRUE;
@@ -263,7 +242,6 @@ PROGRAM _CYCLIC
 					END_IF
 
 				Z_OUT_OF_SHARPENER:
-					Q_Disable_Z := FALSE;
 					axis := Z_AXIS;
 
 					IF isHoming THEN
@@ -272,7 +250,6 @@ PROGRAM _CYCLIC
 
 					IF (NOT I_Endstop_Z) THEN
 						isHoming := FALSE;
-						Q_Disable_Z:= FALSE;
 						moves := 100;
 					ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
 						phase := CALIBRATE;
@@ -326,13 +303,11 @@ PROGRAM _CYCLIC
 					ELSE
 						moves := -230;
 						calibrationStep := Z_LIFT;
-						Q_Disable_Z := FALSE;
 						
 					END_IF
 				
 	
 				Z_LIFT:
-					Q_Disable_Z := FALSE;
 					axis := Z_AXIS;
 
 					IF (moves = 0) THEN
@@ -465,7 +440,6 @@ PROGRAM _CYCLIC
 
 						moves := -penSteps;
 						isPenUp := TRUE;
-						Q_Disable_Z := FALSE;
 					END_IF
 
 					IF (moves = 0) THEN
@@ -507,14 +481,41 @@ PROGRAM _CYCLIC
 
 	
 	
-	(*	----------   PENCIL FORCE   ----------	*)
-	(* 	If the ENDSTOP PEN is engaged and the Z-axis is TRUE (Away from stop) 
-	    -->  Turn off the Z-axis, so we don't ruin our pen. *)
+	(*	----------   SAFETY CHECK   ----------	*)
 
-	IF (NOT I_Endstop_Pen) AND Q_Dir_Z THEN
-		Q_Disable_Z := TRUE;
+	(*	An axis is disabled when it moves towards an endstop that is engaged.
+		Moving away from an endstop is always allowed.
+		All endstops are NC: FALSE = engaged.
+		Direction comes from the sign of moves:
+	
+			moves < 0  -->  towards X/Y/Z endstop
+			moves > 0  -->  towards pen stop (pen moves down)		*)
+	
+
+	(*	X-axis  *)
+	IF (NOT I_Endstop_X) AND (moves < 0) THEN
+		Q_Disable_X := TRUE;
+	ELSE
+		Q_Disable_X := FALSE;
 	END_IF
 
+	
+	(*	Y-axis	*)
+	IF (NOT I_Endstop_Y) AND (moves < 0) THEN
+		Q_Disable_Y := TRUE;
+	ELSE
+		Q_Disable_Y := FALSE;
+	END_IF
+
+	
+	(*	Z-axis	*)
+	IF (NOT I_Endstop_Z) AND (moves < 0) THEN
+		Q_Disable_Z := TRUE;
+	ELSIF (NOT I_Endstop_Pen) AND (moves > 0) THEN
+		Q_Disable_Z := TRUE;
+	ELSE
+		Q_Disable_Z := FALSE;
+	END_IF
 	
 	
 	
