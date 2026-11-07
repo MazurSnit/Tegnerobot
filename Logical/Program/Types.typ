@@ -9,6 +9,7 @@ TYPE
 		);
 	PHASE : 
 		( (*What PHASE we are currently in*)
+		TCPSERVER, (*TCP*)
 		HOMING, (*Finding home (Endstops)*)
 		SHARPEN, (*Sharpening pen*)
 		CALIBRATE, (*Calibrating Z-height*)
@@ -48,5 +49,13 @@ TYPE
 		MOVE_PEN, (*Correcting height of pen*)
 		MOVE_X, (*Moving to X-coordinate*)
 		MOVE_Y (*Moving to Y-coordinate*)
+		);
+	TCPSTATE : 
+		(
+		TCPSTATE_OPEN_SOCKET,
+		TCPSTATE_WAIT4CONNECTION,
+		TCPSTATE_RECEIVE,
+		TCPSTATE_SEND,
+		TCPSTATE_CLOSE
 		);
 END_TYPE

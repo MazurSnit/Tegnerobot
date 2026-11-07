@@ -45,6 +45,7 @@ PROGRAM _INIT
 	cmdString := '';
 	isDrawingDone := FALSE;
 	
+	tcpState :=TCPSTATE_OPEN_SOCKET;
 	
 END_PROGRAM
 
@@ -74,8 +75,9 @@ PROGRAM _CYCLIC
 
 	(*	This statemachine is a CASE in CASE setup. 
 		Outer CASE decides the PHASE. Inner CASE decides the PHASE-STEP.
-		Each step sets axis and moves; state machine #2 executes the moves.
+	Each step sets axis and moves; state machine #2 executes the moves.
 	
+		TCP: Open server --> Wait for client to connect --> Receive msg --> Send same msg back --> Wait for new msg/Close if client disconnects
 		HOMING:  HOME_Z  -->  HOME_X  -->  HOME_Y  -->  Z_TO_PAPER  -->  (DRAW)
 		SHARPEN: Z_UP_BEFORE_SHARPEN  -->  X_TO_SHARPENER  -->  Z_INTO_SHARPENER  -->  SHARPENING  -->  Z_OUT_OF_SHARPENER  -->  (CALIBRATE)
 		CALIBRATE: X_TO_ZERO  -->  Y_TO_ZERO  -->  Z_TO_PAPER_STOP  -->  Z_LIFT  -->  (RESUME)
@@ -83,12 +85,70 @@ PROGRAM _CYCLIC
 		DRAW:    READ_CMD  -->  MOVE_PEN  -->  MOVE_X  -->  MOVE_Y  -->  (READ_CMD) / (SHARPEN) 												*)
 
 	
+	
+		 	
+	CASE (tcpState) OF
+		TCPSTATE_OPEN_SOCKET:
+			tcpOpen.enable :=TRUE;
+			tcpOpen.port := 12345;
+			tcpOpen.options := tcpOPT_REUSEADDR;
+			tcpOpen();
+			IF (tcpOpen.status = ERR_OK) THEN
+				tcpState := TCPSTATE_WAIT4CONNECTION;	
+			END_IF  
+		TCPSTATE_WAIT4CONNECTION:
+			tcpServer.enable :=TRUE;
+			tcpServer.ident :=tcpOpen.ident;
+			tcpServer();
+			IF (tcpServer.status = ERR_OK) THEN
+				tcpState := TCPSTATE_RECEIVE;
+			END_IF
+		TCPSTATE_RECEIVE:
+			tcpRecv.enable :=TRUE;
+			tcpRecv.ident := tcpServer.identclnt;
+			tcpRecv.pData := ADR(msgRecv);
+			tcpRecv.datamax := SIZEOF(msgRecv);
+			tcpRecv();
+			IF (tcpRecv.status = ERR_OK) THEN 
+				IF (tcpRecv.recvlen = 0) THEN
+					tcpState := TCPSTATE_CLOSE;
+				ELSE
+					tcpState := TCPSTATE_SEND;
+					msgSend := LEFT(msgRecv,UDINT_TO_INT(tcpRecv.recvlen));
+				END_IF
+			END_IF
+		TCPSTATE_SEND:
+			tcpSend.enable := TRUE;
+			tcpSend.ident := tcpServer.identclnt;
+			tcpSend.pData := ADR(msgSend);
+			tcpSend.datalen := brsstrlen(ADR(msgSend));
+			tcpSend();
+			IF (tcpSend.status = ERR_OK) THEN
+				tcpState := TCPSTATE_RECEIVE;
+				
+			END_IF
+			 
+		TCPSTATE_CLOSE:
+			tcpCloseClnt.enable := TRUE;
+			tcpCloseClnt.ident := tcpServer.identclnt;
+			tcpCloseClnt();
+			IF (tcpCloseClnt.status = ERR_OK) THEN
+				tcpState := TCPSTATE_WAIT4CONNECTION;
+			END_IF
+		
+
+	END_CASE
+	
 	CASE (phase) OF
+	
+	
+		
 		
 		(*	----- HOMING -----	*)
 		
 		HOMING:
 			CASE (homingStep) OF
+				
 				HOME_Z:
 					axis := Z_AXIS;
 
@@ -342,7 +402,7 @@ PROGRAM _CYCLIC
 			CASE (drawingStep) OF
 				
 				READ_CMD:
-					
+					cmdString:=msgSend;
 					IF needsSharpening THEN
 						savedPosX := posX;
 						savedPosY := posY;
@@ -537,5 +597,12 @@ END_PROGRAM
 
 
 PROGRAM _EXIT
+	tcpCloseClnt.enable := TRUE;
+	tcpCloseClnt.ident := tcpServer.identclnt;
+	tcpCloseClnt();
+				
+	tcpCloseServ.enable := TRUE;
+	tcpCloseServ.ident := tcpOpen.ident;
+	tcpCloseServ();
 	
 END_PROGRAM

@@ -1,3 +1,15 @@
+(*TCP*)
+VAR
+	tcpState : TCPSTATE; (*Describes the state the server is in*)
+	tcpOpen : TcpOpen; (*TCP server open *)
+	tcpServer : TcpServer; (*TCP server allows client to connect*)
+	tcpRecv : TcpRecv; (*TCP message received from client*)
+	tcpCloseClnt : TcpClose; (*TCP server close client side*)
+	tcpCloseServ : TcpClose; (*TCP server close TCP side*)
+	tcpSend : TcpSend; (*TCP message send back to client*)
+	msgRecv : STRING[80]; (*Message received from client in string*)
+	msgSend : STRING[80]; (*Message send to client in string*)
+END_VAR
 (*State machine*)
 VAR
 	axis : AXIS; (*Describes what AXIS we are currently using*)
