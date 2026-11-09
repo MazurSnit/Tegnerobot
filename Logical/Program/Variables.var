@@ -1,0 +1,98 @@
+(*State machine*)
+VAR
+	axis : AXIS; (*Describes what AXIS we are currently using*)
+	phase : PHASE; (*Describes what PHASE we are currently in*)
+	homingStep : HOMING_STEP; (*Describes what step of the HOMING sequence we are currently in*)
+	sharpeningStep : SHARPEN_STEP; (*Describes what step of the SHARPENING process we are currently in*)
+	calibrationStep : CALIBRATE_STEP; (*Describes what step of the CALIBRATION process we are currently in*)
+	resumeStep : RESUME_STEP; (*Describes what step of the RESUME process we are currently in*)
+	drawingStep : DRAW_STEP; (*Describes what step of the DRAWING process we are currently in*)
+END_VAR
+(*Hardware inputs*)
+VAR
+	I_Endstop_X : BOOL; (*The End stop of the X axis is NC. Default TRUE, and only FALSE when triggered*)
+	I_Endstop_Y : BOOL; (*The End stop of the Y axis is NC.  Default TRUE, and only FALSE when triggered*)
+	I_Endstop_Z : BOOL; (*The End stop of the Z axis is NC. Default TRUE, and only FALSE when triggered*)
+	I_Endstop_Pen : BOOL; (*The End stop of the pen is NC. Default TRUE, and only FALSE when triggered*)
+END_VAR
+(*Hardware outputs*)
+VAR
+	Q_Disable_X : BOOL; (*If TRUE all moves send to X axis is ignored*)
+	Q_Disable_Y : BOOL; (*If TRUE all moves send to Y axis is ignored*)
+	Q_Disable_Z : BOOL; (*If TRUE all moves send to Z axis is ignored*)
+	Q_Enable_Sharpner : BOOL; (*The sharpener is ON when TRUE*)
+	Q_Dir_X : BOOL; (*Set the direction of the X axis. TRUE means away from endstop, FALSE is towards endstop*)
+	Q_Dir_Y : BOOL; (*Set the direction of the Y axis. TRUE means away from endstop, FALSE is towards endstop*)
+	Q_Dir_Z : BOOL; (*Set the direction of the Z axis. TRUE means away from endstop, FALSE is towards endstop*)
+	Q_Move_X : BOOL; (*Toggle this variable FALSE --> TRUE to make the X axis move 1 step*)
+	Q_Move_Z : BOOL; (*Toggle this variable FALSE --> TRUE to make the Z axis move 1 step*)
+	Q_Move_Y : BOOL; (*Toggle this variable FALSE --> TRUE to make the Y axis move 1 step*)
+END_VAR
+(*Movement*)
+VAR
+	moves : INT; (*Counter for moving motors*)
+	isHoming : BOOL; (*TRUE, when homing the AXIS'*)
+END_VAR
+(*Position*)
+VAR
+	posX : INT; (*Current X position of pen*)
+	posY : INT; (*Current Y position of pen*)
+	isPenUp : BOOL; (*The pen is UP when TRUE*)
+	targetPosX : INT; (*Target position X*)
+	targetPosY : INT; (*Target position Y*)
+END_VAR
+(*Saved position*)
+VAR
+	savedPosX : INT; (*X position backup, used when SHARPEN/CALIBRATE overwrites posX*)
+	savedPosY : INT; (*Y position backup, used when SHARPEN/CALIBRATE overwrites posY*)
+	savedPenUp : BOOL; (*PenUp backup, used when SHARPEN/CALIBRATE overwrites isPenUp*)
+END_VAR
+(*Sharpening*)
+VAR
+	drawnPixelCounter : DrawnPixelCounter; (*Counts how many pixels the pen has drawn*)
+	timer : TON; (*Timer for sharpener*)
+END_VAR
+VAR CONSTANT
+	sharpenerPosX : INT := -81; (*X pos for SHARPENER in pen coordinate system*)
+END_VAR
+VAR
+	needsSharpening : BOOL; (*TRUE, when pen need sharpening*)
+END_VAR
+(*Read commands*)
+VAR
+	cmdArray : ARRAY[1..1000] OF STRING[11]; (*CMD array. Receive from JAVA*)
+	cmdIndex : INT; (*CMD index. What command are we reading in the array*)
+	cmdIndexMax : INT; (*Max number of commands in CMD array*)
+	cmdString : STRING[11]; (*Syntax sequence string*)
+	penAction : STRING[1]; (*Pen action: U / D*)
+	commaPos : INT; (*Position of ',' in syntaxSeq*)
+	barPos : INT; (*Position of '|' in syntaxSeq*)
+	isDrawingDone : BOOL; (*True, when drawing is done. False when still drawing.*)
+END_VAR
+(*Constants*)
+VAR CONSTANT
+	penSteps : INT := 300; (*Steps from above the paper to the paper*)
+	penLift : INT := 230; (*How far the pen goes up every time*)
+	stepsPerPixel : INT := 100; (*Steps per pixel*)
+END_VAR
+(*TCP connection*)
+VAR
+	tcpState : TCPSTATE; (*What the TCP connection is doing*)
+	tcpOpen : TcpOpen;
+	tcpServer : TcpServer;
+	tcpSend : TcpSend;
+	tcpRecv : TcpRecv;
+	tcpCloseClnt : TcpClose;
+	tcpCloseServ : TcpClose;
+	msgReady : STRING[10] := 'READY|'; (*Sends to Java when cmdArray has a free box*)
+	recvWaitforSeq : STRING[80]; (*The string which was received this cycle*)
+	javaMsg : STRING[80]; (*The message from java which collects until | appears*)
+	freeSpace : INT; (*How many characters that can still fit in javaMsg*)
+	barPosition : INT; (*The position of | in javaMsg*)
+	writeIndex : INT; (*The place  in cmdArray where the next command from Java gets placed*)
+	cmdsReceived : INT; (*How many commands have arrived from Java*)
+	isAllReceived : BOOL; (*Checks if there are no more commands*)
+END_VAR
+VAR CONSTANT
+	tcpPort : UINT := 12345;
+END_VAR
