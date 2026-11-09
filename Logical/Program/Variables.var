@@ -71,7 +71,7 @@ VAR
 END_VAR
 (*Constants*)
 VAR CONSTANT
-	penSteps : INT := 300; (*Steps from above the paper to the paper*)
+	penSteps : INT := 200; (*Steps from above the paper to the paper*)
 	penLift : INT := 230; (*How far the pen goes up every time*)
 	stepsPerPixel : INT := 100; (*Steps per pixel*)
 END_VAR
