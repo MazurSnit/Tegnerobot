@@ -86,7 +86,6 @@ ACTION drawCommand:
 
 				moves := -penSteps;
 				isPenUp := TRUE;
-				Q_Dir_Z := FALSE;
 			END_IF
 
 			IF (moves = 0) THEN

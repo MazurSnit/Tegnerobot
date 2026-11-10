@@ -2,7 +2,7 @@ PROGRAM _INIT
 
 	(*	----------   START CONDITIONS   ----------	*)
 
-	phase := HOMING;
+	phase := WAITING_FOR_DRAWING;
 	
 	
 	tcpInitial;
@@ -41,31 +41,36 @@ PROGRAM _CYCLIC
 	
 	CASE (phase) OF
 		
+		
+		WAITING_FOR_DRAWING:
+			waitForFullArrayOfCommands;
+		
+			
 		(*	----- HOMING -----	*)
 		
 		HOMING:
 			homeAxis;
 
 			
-			(*	-----   SHARPEN   ---	*)
+		(*	-----   SHARPEN   ---	*)
 			
 		SHARPEN:
 			sharpenPen;
 
 			
-			(*	-----   CALIBRATE   ---	*)	
+		(*	-----   CALIBRATE   ---	*)	
 			
 		CALIBRATE:
 			calibratePen;
 
 			
-			(*	-----   RESUME   ---	*)
+		(*	-----   RESUME   ---	*)
 			
 		RESUME:
 			resumeDrawing;
 			
 
-			(*	-----   DRAW   ---	*)
+		(*	-----   DRAW   ---	*)
 					
 		DRAW:
 			drawCommand;

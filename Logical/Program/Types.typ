@@ -9,6 +9,7 @@ TYPE
 		);
 	PHASE : 
 		( (*What PHASE we are currently in*)
+		WAITING_FOR_DRAWING, (*Wait for PLC to receive commands from JAVA*)
 		HOMING, (*Finding home (Endstops)*)
 		SHARPEN, (*Sharpening pen*)
 		CALIBRATE, (*Calibrating Z-height*)
