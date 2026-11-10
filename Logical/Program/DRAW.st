@@ -30,7 +30,7 @@ ACTION drawCommand:
 				needsSharpening := FALSE;
 
 				phase := SHARPEN;
-				drawnPixelCounter(posX := posX, targetPosX := targetPosX, reset := TRUE);
+				drawnPixelCounter(posX := posX, targetPosX := targetPosX, posY := posY, targetPosY := targetPosY, reset := TRUE);
 				sharpeningStep := Z_UP_BEFORE_SHARPEN;
 
 						
@@ -92,7 +92,7 @@ ACTION drawCommand:
 				drawingStep := MOVE_X;
 
 				IF (NOT isPenUp) THEN
-					drawnPixelCounter(posX := posX, targetPosX := targetPosX, reset := FALSE);
+					drawnPixelCounter(posX := posX, targetPosX := targetPosX, posY := posY, targetPosY := targetPosY, reset := FALSE);
 							
 					IF drawnPixelCounter.pixelLimitReached THEN
 						needsSharpening := TRUE;

@@ -3,6 +3,8 @@
 	VAR_INPUT
 		posX : INT;
 		targetPosX : INT;
+		posY : INT;
+		targetPosY : INT;
 		reset : BOOL;
 	END_VAR
 	VAR_OUTPUT
