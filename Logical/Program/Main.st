@@ -24,7 +24,7 @@ END_PROGRAM
 PROGRAM _CYCLIC
 	
 	
-	runTcpServer;
+	
 	
 	(*	----------   STATE MACHINE #1: DECIDE (PHASES AND PHASE-STEPS)  ----------	*)
 
@@ -43,8 +43,10 @@ PROGRAM _CYCLIC
 		
 		
 		WAITING_FOR_DRAWING:
-			waitForFullArrayOfCommands;
-		
+			runTcpServer;
+			IF isAllReceived THEN
+				phase := HOMING;
+			END_IF
 			
 		(*	----- HOMING -----	*)
 		
