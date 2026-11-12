@@ -6,12 +6,12 @@ ACTION parkPenAndShowDrawing:
 			axis := Z_AXIS;
 
 			IF isHoming THEN
-				moves := -100;
+				moves := -searchingMoves;
 			END_IF
 
 			IF (NOT I_Endstop_Z) THEN
 				isHoming := FALSE;
-				moves := 100;
+				moves := backOffMoves;
 			ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
 				isHoming := TRUE;
 				finishStep := PARK_X;
@@ -21,12 +21,12 @@ ACTION parkPenAndShowDrawing:
 			axis := X_AXIS;
 
 			IF isHoming THEN
-				moves := -100;
+				moves := -searchingMoves;
 			END_IF
 
 			IF (NOT I_Endstop_X) THEN
 				isHoming := FALSE;
-				moves := 100;
+				moves := backOffMoves;
 			ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
 				isHoming := TRUE;
 				finishStep := PARK_Y;
@@ -36,7 +36,7 @@ ACTION parkPenAndShowDrawing:
 			axis := Y_AXIS;
 
 			IF isHoming THEN
-				moves := -100;
+				moves := -searchingMoves;
 			END_IF
 
 			IF (NOT I_Endstop_Y) THEN

@@ -8,12 +8,12 @@ ACTION homeAxis:
 			axis := Z_AXIS;
 
 			IF isHoming THEN
-				moves := -100;
+				moves := -searchingMoves;
 			END_IF
 
 			IF (NOT I_Endstop_Z) THEN
 				isHoming := FALSE;
-				moves := 100;
+				moves := backOffMoves;
 			ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
 				isHoming := TRUE;
 				homingStep := HOME_X;
@@ -23,12 +23,12 @@ ACTION homeAxis:
 			axis := X_AXIS;
 
 			IF isHoming THEN
-				moves := -100;
+				moves := -searchingMoves;
 			END_IF
 
 			IF (NOT I_Endstop_X) THEN
 				isHoming := FALSE;
-				moves := 900;
+				moves := homingOffsetX;
 			ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
 				isHoming := TRUE;
 				homingStep := HOME_Y;
@@ -39,12 +39,12 @@ ACTION homeAxis:
 			axis := Y_AXIS;
 
 			IF isHoming THEN
-				moves := -100;
+				moves := -searchingMoves;
 			END_IF
 
 			IF (NOT I_Endstop_Y) THEN
 				isHoming := FALSE;
-				moves := 2000;
+				moves := homingOffsetY;
 			ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
 				phase := SHARPEN;
 				sharpeningStep := Z_UP_BEFORE_SHARPEN;

@@ -7,7 +7,7 @@ FUNCTION_BLOCK DrawnPixelCounter
 	
 	pixelCount := pixelCount + ABS (posX - targetPosX) + ABS (posY - targetPosY);
 	
-	IF pixelCount > 200 THEN
+	IF pixelCount > pixelLimit THEN
 		pixelLimitReached := TRUE;
 	END_IF
 	

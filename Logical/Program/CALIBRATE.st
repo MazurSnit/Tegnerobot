@@ -31,7 +31,7 @@ ACTION calibratePen:
 			axis := Z_AXIS;
 
 			IF (I_Endstop_Pen) THEN
-				moves := 100;
+				moves := searchingMoves;
 			ELSE
 				moves := -penLift;
 				calibrationStep := Z_LIFT;

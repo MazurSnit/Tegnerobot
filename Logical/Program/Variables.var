@@ -32,6 +32,14 @@ END_VAR
 (*Movement*)
 VAR
 	moves : INT := 0; (*Counter for moving motors*)
+END_VAR
+VAR CONSTANT
+	searchingMoves : INT := 100;
+	backOffMoves : INT := 100;
+	homingOffsetY : INT := 2000;
+	homingOffsetX : INT := 900;
+END_VAR
+VAR
 	isHoming : BOOL := TRUE; (*TRUE, when homing the AXIS'*)
 END_VAR
 (*Position*)
@@ -51,6 +59,11 @@ END_VAR
 (*Sharpening*)
 VAR
 	drawnPixelCounter : DrawnPixelCounter; (*Counts how many pixels the pen has drawn*)
+END_VAR
+VAR CONSTANT
+	pixelLimit : INT := 200;
+END_VAR
+VAR
 	timer : TON; (*Timer for sharpener*)
 END_VAR
 VAR CONSTANT

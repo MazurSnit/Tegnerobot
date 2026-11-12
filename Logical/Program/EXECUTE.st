@@ -33,8 +33,8 @@ ACTION executeMove:
 			ELSIF moves > 0 THEN
 
 				Q_Dir_X := TRUE;
-				moves := moves -1;
 				Q_Move_X := NOT Q_Move_X;
+				moves := moves -1;
 			END_IF
 
 			

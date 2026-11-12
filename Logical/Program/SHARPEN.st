@@ -8,12 +8,12 @@ ACTION sharpenPen:
 			axis := Z_AXIS;
 
 			IF isHoming THEN
-				moves := -100;
+				moves := -searchingMoves;
 			END_IF
 
 			IF (NOT I_Endstop_Z) THEN
 				isHoming := FALSE;
-				moves := 100;
+				moves := backOffMoves;
 			ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
 				isHoming := TRUE;
 				sharpeningStep := X_TO_SHARPENER;
@@ -35,7 +35,7 @@ ACTION sharpenPen:
 			axis := Z_AXIS;
 
 			IF (I_Endstop_Pen) THEN
-				moves := 100;
+				moves := searchingMoves;
 			ELSE
 				moves := 0;
 				sharpeningStep := SHARPENING;
@@ -58,12 +58,12 @@ ACTION sharpenPen:
 			axis := Z_AXIS;
 
 			IF isHoming THEN
-				moves := -100;
+				moves := -searchingMoves;
 			END_IF
 
 			IF (NOT I_Endstop_Z) THEN
 				isHoming := FALSE;
-				moves := 100;
+				moves := backOffMoves;
 			ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
 				phase := CALIBRATE;
 						
