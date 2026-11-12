@@ -5,7 +5,7 @@ VAR_CONFIG
 	::Program:Q_Dir_Y AT %QX."X3".DigitalOutput09;
 	::Program:Q_Dir_X AT %QX."X3".DigitalOutput11;
 	::Program:Q_Disable_Y AT %QX."X3".DigitalOutput02;
-	::Program:Q_Enable_Sharpner AT %QX."X3".DigitalOutput06;
+	::Program:Q_Enable_Sharpener AT %QX."X3".DigitalOutput06;
 	::Program:Q_Move_Z AT %QX."X3".DigitalOutput08;
 	::Program:Q_Move_Y AT %QX."X3".DigitalOutput10;
 	::Program:Q_Move_X AT %QX."X3".DigitalOutput12;

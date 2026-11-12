@@ -2,14 +2,14 @@
 ACTION calibratePen:
 
 	(*   ---------------   CALIBRATE   ---------------   *)
-	CASE (calibrationStep) OF
+	CASE calibrateStep OF
 				
 		X_TO_ZERO:
 					
 			axis := X_AXIS;
 					
 			IF (moves = 0) THEN
-				calibrationStep := Y_TO_ZERO;
+				calibrateStep := Y_TO_ZERO;
 						
 				axis := Y_AXIS;
 				moves := (0 - posY) * stepsPerPixel;
@@ -22,7 +22,7 @@ ACTION calibratePen:
 			axis := Y_AXIS;
 					
 			IF (moves = 0) THEN
-				calibrationStep := Z_TO_PAPER_STOP;
+				calibrateStep := Z_TO_PAPER_STOP;
 			END_IF
 									
 				
@@ -31,10 +31,10 @@ ACTION calibratePen:
 			axis := Z_AXIS;
 
 			IF (I_Endstop_Pen) THEN
-				moves := searchingMoves;
+				moves := searchMoves;
 			ELSE
 				moves := -penLift;
-				calibrationStep := Z_LIFT;
+				calibrateStep := Z_LIFT;
 						
 			END_IF
 				
@@ -45,7 +45,7 @@ ACTION calibratePen:
 			IF (moves = 0) THEN
 				phase := RESUME;
 				resumeStep := X_TO_SAVED;
-				calibrationStep := X_TO_ZERO;
+				calibrateStep := X_TO_ZERO;
 				isPenUp := TRUE;
 
 				axis := X_AXIS;

@@ -2,21 +2,21 @@
 ACTION sharpenPen: 
 	
 (*   ---------------   SHARPEN   ---------------   *)
-	CASE (sharpeningStep) OF
+	CASE sharpenStep OF
 				
 		Z_UP_BEFORE_SHARPEN:
 			axis := Z_AXIS;
 
-			IF isHoming THEN
-				moves := -searchingMoves;
+			IF isSearchingForEndstop THEN
+				moves := -searchMoves;
 			END_IF
 
 			IF (NOT I_Endstop_Z) THEN
-				isHoming := FALSE;
+				isSearchingForEndstop := FALSE;
 				moves := backOffMoves;
-			ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
-				isHoming := TRUE;
-				sharpeningStep := X_TO_SHARPENER;
+			ELSIF ((NOT isSearchingForEndstop) AND (moves = 0) ) THEN
+				isSearchingForEndstop := TRUE;
+				sharpenStep := X_TO_SHARPENER;
 						
 				axis := X_AXIS;
 				moves := (sharpenerPosX - posX) * stepsPerPixel;
@@ -27,7 +27,7 @@ ACTION sharpenPen:
 			axis := X_AXIS;
 					
 			IF (moves = 0) THEN
-				sharpeningStep := Z_INTO_SHARPENER;
+				sharpenStep := Z_INTO_SHARPENER;
 			END_IF
 					
 				
@@ -35,41 +35,41 @@ ACTION sharpenPen:
 			axis := Z_AXIS;
 
 			IF (I_Endstop_Pen) THEN
-				moves := searchingMoves;
+				moves := searchMoves;
 			ELSE
 				moves := 0;
-				sharpeningStep := SHARPENING;
-				Q_Enable_Sharpner := TRUE;
+				sharpenStep := SHARPENING;
+				Q_Enable_Sharpener := TRUE;
 			END_IF
 
 		SHARPENING:
 
-			IF Q_Enable_Sharpner THEN
+			IF Q_Enable_Sharpener THEN
 				timer(IN := TRUE, PT := sharpenTime);
 				IF timer.Q THEN
-					Q_Enable_Sharpner := FALSE;
+					Q_Enable_Sharpener := FALSE;
 					timer(IN := FALSE);
 				END_IF
 			ELSE
-				sharpeningStep := Z_OUT_OF_SHARPENER;
+				sharpenStep := Z_OUT_OF_SHARPENER;
 			END_IF
 
 		Z_OUT_OF_SHARPENER:
 			axis := Z_AXIS;
 
-			IF isHoming THEN
-				moves := -searchingMoves;
+			IF isSearchingForEndstop THEN
+				moves := -searchMoves;
 			END_IF
 
 			IF (NOT I_Endstop_Z) THEN
-				isHoming := FALSE;
+				isSearchingForEndstop := FALSE;
 				moves := backOffMoves;
-			ELSIF ((NOT isHoming) AND (moves = 0) ) THEN
+			ELSIF ((NOT isSearchingForEndstop) AND (moves = 0) ) THEN
 				phase := CALIBRATE;
 						
-				isHoming := TRUE;
-				sharpeningStep := Z_UP_BEFORE_SHARPEN;
-				calibrationStep := X_TO_ZERO;
+				isSearchingForEndstop := TRUE;
+				sharpenStep := Z_UP_BEFORE_SHARPEN;
+				calibrateStep := X_TO_ZERO;
 						
 				axis := X_AXIS;
 				moves := (0 - posX) * stepsPerPixel;

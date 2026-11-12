@@ -8,12 +8,12 @@
     <File Private="true">LocalFunctions.fun</File>
     <File>DrawnPixelCounter.st</File>
     <File>TCP.st</File>
-    <File>HOMING.st</File>
+    <File>HOME.st</File>
     <File>SHARPEN.st</File>
     <File>CALIBRATE.st</File>
     <File>RESUME.st</File>
     <File>DRAW.st</File>
-    <File>FINISHED.st</File>
+    <File>FINISH.st</File>
     <File>SAFETY.st</File>
     <File>EXECUTE.st</File>
   </Files>

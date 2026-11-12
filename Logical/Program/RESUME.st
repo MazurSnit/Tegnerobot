@@ -3,7 +3,7 @@ ACTION resumeDrawing:
 
 	(*   ---------------   RESUME   ---------------   *)
 
-	CASE (resumeStep) OF
+	CASE resumeStep OF
 				
 				
 		X_TO_SAVED:
@@ -21,7 +21,7 @@ ACTION resumeDrawing:
 			axis := Y_AXIS;
 						
 			IF (moves = 0) THEN
-				resumeStep := PEN_TO_SAVED;
+				resumeStep := Z_TO_SAVED;
 				axis := Z_AXIS;
 						
 				IF (NOT savedPenUp) THEN
@@ -32,12 +32,12 @@ ACTION resumeDrawing:
 			END_IF
 						
 				
-		PEN_TO_SAVED:
+		Z_TO_SAVED:
 			axis := Z_AXIS;
 					
 			IF (moves = 0) THEN
 				phase := DRAW;
-				drawingStep := READ_CMD;
+				drawStep := READ_CMD;
 				resumeStep := X_TO_SAVED;
 			END_IF
 				

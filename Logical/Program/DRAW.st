@@ -3,7 +3,7 @@ ACTION drawCommand:
 
 	
 	(*   ---------------   DRAW   ---------------   *)
-	CASE (drawingStep) OF
+	CASE drawStep OF
 				
 		READ_CMD:
 					
@@ -15,7 +15,7 @@ ACTION drawCommand:
 
 				drawnPixelCounter(posX := posX, targetPosX := targetPosX, posY := posY, targetPosY := targetPosY, reset := TRUE);
 				phase := SHARPEN;
-				sharpeningStep := Z_UP_BEFORE_SHARPEN;
+				sharpenStep := Z_UP_BEFORE_SHARPEN;
 
 						
 			ELSIF (cmdString = '') AND (cmdIndex <= cmdsReceived) THEN
@@ -43,17 +43,17 @@ ACTION drawCommand:
 				(* Clear out the string	*)
 				cmdString := '';
 
-				drawingStep := MOVE_PEN;
+				drawStep := Z_TO_TARGET;
 				
 			ELSIF (cmdString = '') AND isAllReceived AND (cmdIndex > cmdsReceived) THEN
-				phase := FINISHED;
+				phase := FINISH;
 				finishStep := PARK_Z;
-				isHoming := TRUE;
+				isSearchingForEndstop := TRUE;
 						
 			END_IF
 
 					
-		MOVE_PEN:
+		Z_TO_TARGET:
 			axis := Z_AXIS;
 
 			IF (penAction = 'D') AND isPenUp THEN
@@ -67,7 +67,7 @@ ACTION drawCommand:
 			END_IF
 
 			IF (moves = 0) THEN
-				drawingStep := MOVE_X;
+				drawStep := X_TO_TARGET;
 
 				IF (NOT isPenUp) THEN
 					drawnPixelCounter(posX := posX, targetPosX := targetPosX, posY := posY, targetPosY := targetPosY, reset := FALSE);
@@ -86,18 +86,18 @@ ACTION drawCommand:
 
 					
 					
-		MOVE_X:
+		X_TO_TARGET:
 			IF (moves = 0) THEN
-				drawingStep := MOVE_Y;
+				drawStep := Y_TO_TARGET;
 
 				moves := (targetPosY - posY) * stepsPerPixel;
 				posY := targetPosY;
 				axis := Y_AXIS;
 			END_IF
 
-		MOVE_Y:
+		Y_TO_TARGET:
 			IF (moves = 0) THEN
-				drawingStep := READ_CMD;
+				drawStep := READ_CMD;
 			END_IF
 	END_CASE
 
