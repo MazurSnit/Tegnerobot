@@ -1,18 +1,4 @@
 
-
-ACTION calibrateInitial:
-	
-
-	
-	(*	---   Calibrate   ---	 *)
-	
-	calibrationStep := X_TO_ZERO;
-
-	
-END_ACTION
-
-
-
 ACTION calibratePen:
 
 	(*   ---------------   CALIBRATE   ---------------   *)

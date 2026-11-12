@@ -1,18 +1,4 @@
 
-ACTION tcpInitial:
-
-	(* --- TCP connection to Java  --- *)
-	tcpState := TCPSTATE_OPEN_SOCKET;
-	isAllReceived := FALSE;
-	writeIndex := 1;
-	javaMsg := '';
-	cmdsReceived := 0;
-	
-	
-END_ACTION
-	
-
-
 ACTION runTcpServer: 
 
 	

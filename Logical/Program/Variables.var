@@ -55,6 +55,7 @@ VAR
 END_VAR
 VAR CONSTANT
 	sharpenerPosX : INT := -81; (*X pos for SHARPENER in pen coordinate system*)
+	sharpenTime : TIME := T#3s;
 END_VAR
 VAR
 	needsSharpening : BOOL := FALSE; (*TRUE, when pen need sharpening*)

@@ -1,18 +1,4 @@
 
-ACTION drawInitial:
-
-		
-	
-	(*	---   Draw   --- *)
-	
-	drawingStep := READ_CMD;
-	
-	cmdIndex := 1;
-	cmdString := '';
-	
-END_ACTION
-
-
 ACTION drawCommand:
 
 	

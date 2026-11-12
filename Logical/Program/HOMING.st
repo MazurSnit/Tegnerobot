@@ -1,20 +1,4 @@
 
-
-ACTION homingInitial:
-	
-	(*	---   Homing start conditions   ---   *)
-	
-	homingStep := HOME_Z;
-	
-	isHoming := TRUE;
-	axis := Z_AXIS;
-	moves := 0;
-	
-	
-END_ACTION
-	
-
-
 ACTION homeAxis: 
 
 	(*   ---------------   HOMING   ---------------   *)

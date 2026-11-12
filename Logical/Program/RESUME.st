@@ -1,20 +1,4 @@
 
-ACTION resumeInitial:
-
-		(*	---   Resume (Saved pos)   --- 	*)
-		
-	resumeStep := X_TO_SAVED;
-	
-	savedPosX := 0;
-	savedPosY := 0;
-	savedPenUp := TRUE;
-	
-	
-END_ACTION
-	
-
-
-
 ACTION resumeDrawing:
 
 	(*   ---------------   RESUME   ---------------   *)

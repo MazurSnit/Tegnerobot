@@ -1,22 +1,7 @@
 PROGRAM _INIT
 
-	(*	----------   START CONDITIONS   ----------	*)
+	(* Initial values are set in Variables *)
 
-	phase := WAITING_FOR_DRAWING;
-	
-	
-	tcpInitial;
-	
-	homingInitial;
-	
-	sharpenInitial;
-	
-	calibrateInitial;
-	
-	resumeInitial;
-
-	drawInitial;
-	
 END_PROGRAM
 
 

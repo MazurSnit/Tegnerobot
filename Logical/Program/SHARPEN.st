@@ -1,19 +1,4 @@
 
-
-ACTION sharpenInitial:
-
-		(*  ---   Sharpen   ---	*)
-	
-	sharpeningStep := Z_UP_BEFORE_SHARPEN;
-	
-	needsSharpening := FALSE;
-	timer(IN := FALSE, PT := T#3s);
-	
-END_ACTION
-	
-
-
-
 ACTION sharpenPen: 
 	
 (*   ---------------   SHARPEN   ---------------   *)
@@ -60,7 +45,7 @@ ACTION sharpenPen:
 		SHARPENING:
 
 			IF Q_Enable_Sharpner THEN
-				timer(IN := TRUE);
+				timer(IN := TRUE, PT := sharpenTime);
 				IF timer.Q THEN
 					Q_Enable_Sharpner := FALSE;
 					timer(IN := FALSE);
