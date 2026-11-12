@@ -1,7 +1,7 @@
 (*	----------   PIXEL COUNTER   ----------	 *)
 
 (*	Counts every pixel, when PEN is down and drawing. 
-	When limit is reached, it triggeres a SHARPENING. *)
+	When limit is reached, it sets pixelLimitReached to TRUE tiggering a SHARPENING in CYCLIC. *)
 
 FUNCTION_BLOCK DrawnPixelCounter
 	
