@@ -8,9 +8,7 @@ ACTION drawInitial:
 	drawingStep := READ_CMD;
 	
 	cmdIndex := 1;
-	cmdIndexMax := SIZEOF(cmdArray) / SIZEOF(cmdArray[1]);
 	cmdString := '';
-	isDrawingDone := FALSE;
 	
 END_ACTION
 

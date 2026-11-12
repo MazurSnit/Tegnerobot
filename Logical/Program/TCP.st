@@ -43,7 +43,7 @@ ACTION runTcpServer:
 
 		TCPSTATE_WAIT4ROOM:
 			(* Asks for the next command as long as cmdArray still has a free slot. *)
-			IF (writeIndex <= cmdIndexMax) THEN
+			IF (writeIndex <= cmdArraySize) THEN
 				tcpState := TCPSTATE_SEND_READY;
 			END_IF
 

@@ -1,6 +1,6 @@
 (*State machine*)
 VAR
-	axis : AXIS; (*Describes what AXIS we are currently using*)
+	axis : AXIS := Z_AXIS; (*Describes what AXIS we are currently using*)
 	phase : PHASE := WAITING_FOR_DRAWING; (*Describes what PHASE we are currently in*)
 	homingStep : HOMING_STEP := HOME_Z; (*Describes what step of the HOMING sequence we are currently in*)
 	sharpeningStep : SHARPEN_STEP := Z_UP_BEFORE_SHARPEN; (*Describes what step of the SHARPENING process we are currently in*)
@@ -31,8 +31,8 @@ VAR
 END_VAR
 (*Movement*)
 VAR
-	moves : INT; (*Counter for moving motors*)
-	isHoming : BOOL; (*TRUE, when homing the AXIS'*)
+	moves : INT := 0; (*Counter for moving motors*)
+	isHoming : BOOL := TRUE; (*TRUE, when homing the AXIS'*)
 END_VAR
 (*Position*)
 VAR
@@ -44,9 +44,9 @@ VAR
 END_VAR
 (*Saved position*)
 VAR
-	savedPosX : INT; (*X position backup, used when SHARPEN/CALIBRATE overwrites posX*)
-	savedPosY : INT; (*Y position backup, used when SHARPEN/CALIBRATE overwrites posY*)
-	savedPenUp : BOOL; (*PenUp backup, used when SHARPEN/CALIBRATE overwrites isPenUp*)
+	savedPosX : INT := 0; (*X position backup, used when SHARPEN/CALIBRATE overwrites posX*)
+	savedPosY : INT := 0; (*Y position backup, used when SHARPEN/CALIBRATE overwrites posY*)
+	savedPenUp : BOOL := TRUE; (*PenUp backup, used when SHARPEN/CALIBRATE overwrites isPenUp*)
 END_VAR
 (*Sharpening*)
 VAR
@@ -57,18 +57,21 @@ VAR CONSTANT
 	sharpenerPosX : INT := -81; (*X pos for SHARPENER in pen coordinate system*)
 END_VAR
 VAR
-	needsSharpening : BOOL; (*TRUE, when pen need sharpening*)
+	needsSharpening : BOOL := FALSE; (*TRUE, when pen need sharpening*)
 END_VAR
 (*Read commands*)
 VAR
-	cmdArray : ARRAY[1..1000] OF STRING[11]; (*CMD array. Receive from JAVA*)
-	cmdIndex : INT; (*CMD index. What command are we reading in the array*)
-	cmdIndexMax : INT; (*Max number of commands in CMD array*)
-	cmdString : STRING[11]; (*Syntax sequence string*)
+	cmdArray : ARRAY[1..cmdArraySize] OF STRING[11]; (*CMD array. Receive from JAVA*)
+	cmdIndex : {REDUND_UNREPLICABLE} INT := 1; (*CMD index. What command are we reading in the array*)
+END_VAR
+VAR CONSTANT
+	cmdArraySize : INT := 1000; (*Max number of commands in CMD array*)
+END_VAR
+VAR
+	cmdString : STRING[11] := ''; (*Syntax sequence string*)
 	penAction : STRING[1]; (*Pen action: U / D*)
 	commaPos : INT; (*Position of ',' in syntaxSeq*)
 	barPos : INT; (*Position of '|' in syntaxSeq*)
-	isDrawingDone : BOOL; (*True, when drawing is done. False when still drawing.*)
 END_VAR
 (*Constants*)
 VAR CONSTANT
@@ -79,7 +82,7 @@ VAR CONSTANT
 END_VAR
 (*TCP connection*)
 VAR
-	tcpState : TCPSTATE; (*What the TCP connection is doing*)
+	tcpState : TCPSTATE := TCPSTATE_OPEN_SOCKET; (*What the TCP connection is doing*)
 	tcpOpen : TcpOpen;
 	tcpServer : TcpServer;
 	tcpSend : TcpSend;
@@ -88,12 +91,12 @@ VAR
 	tcpCloseServ : TcpClose;
 	msgReady : STRING[10] := 'READY|'; (*Sends to Java when cmdArray has a free box*)
 	recvWaitforSeq : STRING[80]; (*The string which was received this cycle*)
-	javaMsg : STRING[80]; (*The message from java which collects until | appears*)
+	javaMsg : STRING[80] := ''; (*The message from java which collects until | appears*)
 	freeSpace : INT; (*How many characters that can still fit in javaMsg*)
 	barPosition : INT; (*The position of | in javaMsg*)
-	writeIndex : INT; (*The place  in cmdArray where the next command from Java gets placed*)
-	cmdsReceived : INT; (*How many commands have arrived from Java*)
-	isAllReceived : BOOL; (*Checks if there are no more commands*)
+	writeIndex : INT := 1; (*The place  in cmdArray where the next command from Java gets placed*)
+	cmdsReceived : INT := 0; (*How many commands have arrived from Java*)
+	isAllReceived : BOOL := FALSE; (*Checks if there are no more commands*)
 END_VAR
 VAR CONSTANT
 	tcpPort : UINT := 12345;
