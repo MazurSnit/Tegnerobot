@@ -98,11 +98,18 @@ ACTION runTcpServer:
 			END_IF
 
 		TCPSTATE_CLOSE:
+			(* Close the CLIENT (connection to Java) *)
 			tcpCloseClnt.enable := TRUE;
 			tcpCloseClnt.ident := tcpServer.identclnt;
 			tcpCloseClnt();
 
-			IF (tcpCloseClnt.status <> ERR_FUB_BUSY) THEN
+			(* Close the SEVER (port is released) *)
+			tcpCloseServ.enable := TRUE;
+			tcpCloseServ.ident := tcpOpen.ident;
+			tcpCloseServ();
+
+			(* Wait until both are done *)
+			IF (tcpCloseClnt.status <> ERR_FUB_BUSY) AND (tcpCloseServ.status <> ERR_FUB_BUSY) THEN
 				tcpState := TCPSTATE_FINISHED;
 			END_IF
 	END_CASE
