@@ -14,7 +14,8 @@ TYPE
 		SHARPEN, (*Sharpening pen*)
 		CALIBRATE, (*Calibrating Z-height*)
 		RESUME, (*Resuming to location where we left off*)
-		DRAW (*Drawing on paper*)
+		DRAW, (*Drawing on paper*)
+		FINISHED (*Finished the drawing*)
 		);
 	HOMING_STEP : 
 		(
@@ -49,6 +50,13 @@ TYPE
 		MOVE_PEN, (*Correcting height of pen*)
 		MOVE_X, (*Moving to X-coordinate*)
 		MOVE_Y (*Moving to Y-coordinate*)
+		);
+	FINISHED_STEP : 
+		(
+		PARK_Z,
+		PARK_X,
+		PARK_Y,
+		PARKED
 		);
 	TCPSTATE : 
 		( (*What the TCP connection to Java is doing*)

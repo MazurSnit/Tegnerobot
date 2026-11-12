@@ -69,6 +69,7 @@ ACTION homeAxis:
 				isHoming := TRUE;
 				posY := 0;
 			END_IF
+		
 
 	END_CASE
 	

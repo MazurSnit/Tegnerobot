@@ -29,22 +29,17 @@ ACTION drawCommand:
 				savedPenUp := isPenUp;
 				needsSharpening := FALSE;
 
-				phase := SHARPEN;
 				drawnPixelCounter(posX := posX, targetPosX := targetPosX, posY := posY, targetPosY := targetPosY, reset := TRUE);
+				phase := SHARPEN;
 				sharpeningStep := Z_UP_BEFORE_SHARPEN;
 
 						
-			ELSIF (cmdString = '') AND (cmdArray[cmdIndex] <> '') THEN
-				isDrawingDone := FALSE;
+			ELSIF (cmdString = '') AND (cmdIndex <= cmdsReceived) THEN
 						
 				cmdString := cmdArray[cmdIndex];
 				cmdArray[cmdIndex] := '';
-						
-				IF (cmdIndex + 1 <= cmdIndexMax) THEN
-					cmdIndex := cmdIndex +1;
-				END_IF
+				cmdIndex := cmdIndex +1;
 													
-						
 			ELSIF FIND(cmdString, '|') > 0 THEN
 				penAction := LEFT(cmdString, 1);
 				commaPos  := FIND(cmdString, ',');
@@ -65,12 +60,11 @@ ACTION drawCommand:
 				cmdString := '';
 
 				drawingStep := MOVE_PEN;
-						(* isAllReceived will only go home when java has said DONE.
-							cmdArray can also be emptied for a moment while the next command is on its way and then we just wait for it. *)
-			ELSIF (NOT isDrawingDone) AND isAllReceived AND ((cmdArray[cmdIndex] = '') OR (cmdIndex = cmdIndexMax)) THEN
-				cmdIndex := 1;
-				cmdString := 'U0,0|';
-				isDrawingDone := TRUE;
+				
+			ELSIF (cmdString = '') AND isAllReceived AND (cmdIndex > cmdsReceived) THEN
+				phase := FINISHED;
+				finishStep := PARK_Z;
+				isHoming := TRUE;
 						
 			END_IF
 

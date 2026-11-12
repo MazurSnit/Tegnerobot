@@ -13,6 +13,7 @@
     <File>CALIBRATE.st</File>
     <File>RESUME.st</File>
     <File>DRAW.st</File>
+    <File>FINISHED.st</File>
     <File>SAFETY.st</File>
     <File>EXECUTE.st</File>
   </Files>

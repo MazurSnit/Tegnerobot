@@ -44,7 +44,7 @@ PROGRAM _CYCLIC
 		
 		WAITING_FOR_DRAWING:
 			runTcpServer;
-			IF isAllReceived THEN
+			IF isAllReceived AND tcpState = TCPSTATE_FINISHED THEN
 				phase := HOMING;
 			END_IF
 			
@@ -54,28 +54,33 @@ PROGRAM _CYCLIC
 			homeAxis;
 
 			
-		(*	-----   SHARPEN   ---	*)
+		(*	-----   SHARPEN   -----	*)
 			
 		SHARPEN:
 			sharpenPen;
 
 			
-		(*	-----   CALIBRATE   ---	*)	
+		(*	-----   CALIBRATE   -----	*)	
 			
 		CALIBRATE:
 			calibratePen;
 
 			
-		(*	-----   RESUME   ---	*)
+		(*	-----   RESUME   -----	*)
 			
 		RESUME:
 			resumeDrawing;
 			
 
-		(*	-----   DRAW   ---	*)
+		(*	-----   DRAW   -----	*)
 					
 		DRAW:
 			drawCommand;
+		
+		(*	-----   FINISHED   -----	*)
+		FINISHED:
+			parkPenAndShowDrawing;
+		
 		
 	END_CASE
 
