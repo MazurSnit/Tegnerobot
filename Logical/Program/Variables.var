@@ -5,7 +5,6 @@ VAR
 	phase : PHASE := WAIT_FOR_DRAWING; (*Describes what PHASE we are currently in*)
 	homeStep : HOME_STEP := HOME_Z; (*Describes what step of the HOME sequence we are currently in*)
 	sharpenStep : SHARPEN_STEP := Z_UP_BEFORE_SHARPEN; (*Describes what step of the SHARPEN sequence we are currently in*)
-	calibrateStep : CALIBRATE_STEP := X_TO_ZERO; (*Describes what step of the CALIBRATION sequence we are currently in*)
 	resumeStep : RESUME_STEP := X_TO_SAVED; (*Describes what step of the RESUME process we are currently in*)
 	drawStep : DRAW_STEP := READ_CMD; (*Describes what step of the DRAW sequence we are currently in*)
 	finishStep : FINISH_STEP := PARK_Z; (*Describes what step of the FINISH sequence we are currently in*)
@@ -70,7 +69,6 @@ VAR
 END_VAR
 VAR CONSTANT
 	searchMoves : INT := 100; (*Set moves to find endstops. Sign decides direction: (-) TOWARD ENDSTOP, (+) AWAY FROM ENDSTOP*)
-	backOffMoves : INT := 100; (*Set moves away from the engaged endstop.*)
 END_VAR
 (**)
 (*----------   PHASE   ----------*)
@@ -120,11 +118,6 @@ VAR CONSTANT
 	sharpenTime : TIME := T#3s; (*How long the sharpener runs for*)
 END_VAR
 (**)
-(*CALIBRATE*)
-VAR CONSTANT
-	penLift : INT := 230; (*How many moves Z lifts above paper after calibration*)
-END_VAR
-(**)
 (*RESUME*)
 VAR
 	savedPosX : INT := 0; (*X position before SHARPEN*)
@@ -146,5 +139,5 @@ END_VAR
 (**)
 (*FINISH*)
 VAR CONSTANT
-	parkStepsY : INT := 7000; (*Steps Y moves away from endstop when parking*)
+	parkOffsetY : INT := 7000; (*Steps from Y-ENDSTOP to park position*)
 END_VAR

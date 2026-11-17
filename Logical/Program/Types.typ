@@ -12,7 +12,6 @@ TYPE
 		WAIT_FOR_DRAWING, (*Wait for PLC to receive commands from JAVA*)
 		HOME, (*Find ENDSTOPS*)
 		SHARPEN, (*Sharpen the pen*)
-		CALIBRATE, (*Find the paper height on Z-axis*)
 		RESUME, (*Return to saved location before SHARPEN*)
 		DRAW, (*Draw on paper*)
 		FINISH (*Park pen and show drawing*)
@@ -40,13 +39,6 @@ TYPE
 		Z_INTO_SHARPENER, (*Moving pen into the sharpener until PEN-ENDSTOP is engaged*)
 		SHARPENING, (*Sharpening pen for sharpenTime*)
 		Z_OUT_OF_SHARPENER (*Moving pen out of sharpener*)
-		);
-	CALIBRATE_STEP : 
-		( (*STEPS in CALIBRATE phase*)
-		X_TO_ZERO, (*Moving pen to X = 0*)
-		Y_TO_ZERO, (*Moving pen to Y = 0*)
-		Z_TO_PAPER_STOP, (*Moving pen down the paper*)
-		Z_LIFT (*Moving pen up from the paper*)
 		);
 	RESUME_STEP : 
 		( (*STEPS in RESUME phase*)

@@ -47,7 +47,6 @@ ACTION drawCommand:
 			ELSIF (cmdString = '') AND isAllReceived AND (cmdIndex > cmdsReceived) THEN
 				phase := FINISH;
 				finishStep := PARK_Z;
-				isSearchingForEndstop := TRUE;
 						
 			END_IF
 

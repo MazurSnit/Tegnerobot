@@ -10,7 +10,6 @@
     <File>TCP.st</File>
     <File>HOME.st</File>
     <File>SHARPEN.st</File>
-    <File>CALIBRATE.st</File>
     <File>RESUME.st</File>
     <File>DRAW.st</File>
     <File>FINISH.st</File>
