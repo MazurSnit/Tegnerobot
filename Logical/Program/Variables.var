@@ -99,7 +99,7 @@ END_VAR
 (**)
 (*HOME*)
 VAR CONSTANT
-	originOffsetX : INT := 0; (*Steps from X-ENDSTOP to X = 0 (paper corner)*)
+	originOffsetX : INT := 9000; (*Steps from X-ENDSTOP to X = 0 (paper corner)*)
 	sharpenerOffsetX : INT := 900; (*Steps from X-ENDSTOP to above SHARPENER*)
 	homeOffsetY : INT := 2000; (*Steps from Y-ENDSTOP to Y=0 in coordinate system*)
 	homeOffsetZ : INT := 3500; (*Steps from Z-ENDSTOP to above SHARPENER*)
@@ -128,7 +128,6 @@ END_VAR
 (*RESUME*)
 VAR
 	savedPosX : INT := 0; (*X position before SHARPEN*)
-	savedPosY : INT := 0; (*Y position before SHARPEN*)
 	savedPenUp : BOOL := TRUE; (*isPenUp before SHARPEN*)
 END_VAR
 (**)

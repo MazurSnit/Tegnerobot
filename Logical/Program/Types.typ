@@ -51,7 +51,6 @@ TYPE
 	RESUME_STEP : 
 		( (*STEPS in RESUME phase*)
 		X_TO_SAVED, (*Moving pen back to X-position where we left off*)
-		Y_TO_SAVED, (*Moving pen back to Y-position where we left off*)
 		Z_TO_SAVED (*Moving pen back to Z-position where we left off*)
 		);
 	DRAW_STEP : 

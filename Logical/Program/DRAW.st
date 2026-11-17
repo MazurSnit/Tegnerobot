@@ -9,7 +9,6 @@ ACTION drawCommand:
 					
 			IF needsSharpening THEN
 				savedPosX := posX;
-				savedPosY := posY;
 				savedPenUp := isPenUp;
 				needsSharpening := FALSE;
 
