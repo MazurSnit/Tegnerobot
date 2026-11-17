@@ -6,21 +6,13 @@ ACTION sharpenPen:
 				
 		Z_UP_BEFORE_SHARPEN:
 			axis := Z_AXIS;
-
-			IF isSearchingForEndstop THEN
-				moves := -searchMoves;
-			END_IF
-
-			IF (NOT I_Endstop_Z) THEN
-				isSearchingForEndstop := FALSE;
-				moves := backOffMoves;
-			ELSIF ((NOT isSearchingForEndstop) AND (moves = 0) ) THEN
-				isSearchingForEndstop := TRUE;
+			moves := 0 - posZ;
+			
+			IF  moves = 0 THEN
 				sharpenStep := X_TO_SHARPENER;
 						
 				axis := X_AXIS;
-				moves := (sharpenerPosX - posX) * stepsPerPixel;
-				posX := sharpenerPosX;
+				moves := (sharpenerOffsetX - originOffsetX) - posX * stepsPerPixel;
 			END_IF
 					
 		X_TO_SHARPENER:
@@ -56,24 +48,17 @@ ACTION sharpenPen:
 
 		Z_OUT_OF_SHARPENER:
 			axis := Z_AXIS;
-
-			IF isSearchingForEndstop THEN
-				moves := -searchMoves;
-			END_IF
-
-			IF (NOT I_Endstop_Z) THEN
-				isSearchingForEndstop := FALSE;
-				moves := backOffMoves;
-			ELSIF ((NOT isSearchingForEndstop) AND (moves = 0) ) THEN
+			moves := 0 - posZ;
+			
+			IF moves = 0 THEN
 				phase := RESUME;
-						
-				isSearchingForEndstop := TRUE;
+
 				sharpenStep := Z_UP_BEFORE_SHARPEN;
 				resumeStep := X_TO_SAVED;
 						
 				axis := X_AXIS;
-				moves := (0 - posX) * 100;  // Var stepsPerPixel
-				posX := 0;
+				moves := savedPosX * stepsPerPixel - (sharpenerOffsetX - originOffsetX);
+				posX := savedPosX;
 			END_IF
 	END_CASE
 	

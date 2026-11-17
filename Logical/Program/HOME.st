@@ -29,11 +29,11 @@ ACTION homeAxis:
 
 			IF (NOT I_Endstop_X) THEN
 				isSearchingForEndstop := FALSE;
-				moves := homeOffsetX;
+				moves := originOffsetX;
 			ELSIF ((NOT isSearchingForEndstop) AND (moves = 0) ) THEN
 				isSearchingForEndstop := TRUE;
 				homeStep := HOME_Y;
-				posX := sharpenerPosX;
+				posX := 0;
 			END_IF
 
 		HOME_Y:

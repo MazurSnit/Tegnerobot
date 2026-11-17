@@ -99,7 +99,8 @@ END_VAR
 (**)
 (*HOME*)
 VAR CONSTANT
-	homeOffsetX : INT := 900; (*Steps from X-ENDSTOP to above SHARPENER*)
+	originOffsetX : INT := 0; (*Steps from X-ENDSTOP to X = 0 (paper corner)*)
+	sharpenerOffsetX : INT := 900; (*Steps from X-ENDSTOP to above SHARPENER*)
 	homeOffsetY : INT := 2000; (*Steps from Y-ENDSTOP to Y=0 in coordinate system*)
 	homeOffsetZ : INT := 3500; (*Steps from Z-ENDSTOP to above SHARPENER*)
 END_VAR
@@ -117,7 +118,6 @@ VAR
 END_VAR
 VAR CONSTANT
 	sharpenTime : TIME := T#3s; (*How long the sharpener runs for*)
-	sharpenerPosX : INT := -70; (*X pos of SHARPENER in pen coordinate system*)
 END_VAR
 (**)
 (*CALIBRATE*)
