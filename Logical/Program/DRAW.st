@@ -58,10 +58,18 @@ ACTION drawCommand:
 
 			IF (penAction = 'D') AND isPenUp THEN
 
-				moves := penSteps +10;
-				isPenUp := FALSE;
+				IF isSearchingForEndstop THEN
+					moves := searchMoves;
+				END_IF
+				
+				IF ( NOT I_Endstop_Pen ) THEN
+					isSearchingForEndstop := FALSE;
+					moves := -penBackOff;
+					isPenUp := FALSE;
+				END_IF	
+				
+				
 			ELSIF (penAction = 'U') AND NOT isPenUp THEN
-
 				moves := -penSteps;
 				isPenUp := TRUE;
 			END_IF
@@ -77,7 +85,7 @@ ACTION drawCommand:
 					END_IF
 				END_IF
 						
-						
+				isSearchingForEndstop := TRUE;
 				moves := (targetPosX - posX) * stepsPerPixel;
 				posX := targetPosX;
 				axis := X_AXIS;	

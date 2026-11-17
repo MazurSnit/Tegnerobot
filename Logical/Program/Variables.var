@@ -142,6 +142,7 @@ VAR
 END_VAR
 VAR CONSTANT
 	penSteps : INT := 200; (*Steps to move pen between UP and DOWN position*)
+	penBackOff : INT := 30; (*Steps pen moves up before drawing*)
 END_VAR
 (**)
 (*FINISH*)
