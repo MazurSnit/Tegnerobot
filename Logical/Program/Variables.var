@@ -39,13 +39,14 @@ VAR
 	moves : INT := 0; (*Counter for steps left to move. Sign decides direction: (-) TOWARD ENDSTOP, (+) AWAY FROM ENDSTOP*)
 END_VAR
 VAR CONSTANT
-	stepsPerPixel : INT := 100; (*Steps per pixel*)
+	stepsPerPixel : INT := 50; (*Steps per pixel*)
 END_VAR
 (**)
 (*Position*)
 VAR
 	posX : INT; (*Current X position of pen in coordinate system*)
 	posY : INT; (*Current Y position of pen in coordinate system*)
+	posZ : INT; (*Current Z position of pen in coordinate system. 0 = safe height above sharpener. + values are down towards the paper*)
 	isPenUp : BOOL; (*The pen is lifted from the paper when TRUE*)
 	targetPosX : INT; (*X position of command*)
 	targetPosY : INT; (*Y position of command*)
@@ -56,7 +57,7 @@ VAR
 	cmdArray : ARRAY[1..cmdArraySize] OF STRING[11]; (*CMD array. Received from JAVA*)
 END_VAR
 VAR CONSTANT
-	cmdArraySize : INT := 1000; (*Max number of commands in cmdArray*)
+	cmdArraySize : INT := 25000; (*Max number of commands in cmdArray*)
 END_VAR
 VAR
 	cmdsReceived : INT := 0; (*Number of commands received from Java*)
@@ -100,6 +101,7 @@ END_VAR
 VAR CONSTANT
 	homeOffsetX : INT := 900; (*Steps from X-ENDSTOP to above SHARPENER*)
 	homeOffsetY : INT := 2000; (*Steps from Y-ENDSTOP to Y=0 in coordinate system*)
+	homeOffsetZ : INT := 3500; (*Steps from Z-ENDSTOP to above SHARPENER*)
 END_VAR
 (**)
 (*SHARPEN*)
@@ -107,7 +109,7 @@ VAR
 	drawnPixelCounter : DrawnPixelCounter; (*Counts how many pixels the pen has drawn*)
 END_VAR
 VAR CONSTANT
-	pixelLimit : INT := 200; (*Pixels drawn before SHARPEN is activated*)
+	pixelLimit : INT := 4000; (*Pixels drawn before SHARPEN is activated*)
 END_VAR
 VAR
 	needsSharpening : BOOL := FALSE; (*TRUE when pen needs sharpening before next command*)
@@ -115,7 +117,7 @@ VAR
 END_VAR
 VAR CONSTANT
 	sharpenTime : TIME := T#3s; (*How long the sharpener runs for*)
-	sharpenerPosX : INT := -81; (*X pos of SHARPENER in pen coordinate system*)
+	sharpenerPosX : INT := -70; (*X pos of SHARPENER in pen coordinate system*)
 END_VAR
 (**)
 (*CALIBRATE*)
@@ -141,8 +143,12 @@ END_VAR
 VAR CONSTANT
 	penSteps : INT := 200; (*Steps to move pen between UP and DOWN position*)
 END_VAR
+VAR
+	debugZUp : INT := 0;
+	debugZDown : INT := 0;
+END_VAR
 (**)
 (*FINISH*)
 VAR CONSTANT
-	parkStepsY : INT := 4000; (*Steps Y moves away from endstop when parking*)
+	parkStepsY : INT := 7000; (*Steps Y moves away from endstop when parking*)
 END_VAR

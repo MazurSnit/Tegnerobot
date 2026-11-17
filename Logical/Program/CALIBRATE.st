@@ -12,7 +12,7 @@ ACTION calibratePen:
 				calibrateStep := Y_TO_ZERO;
 						
 				axis := Y_AXIS;
-				moves := (0 - posY) * stepsPerPixel;
+				moves := (0 - posY) * 100; // Var stepsPerPixel
 				posY := 0;
 			END_IF
 					
@@ -51,6 +51,9 @@ ACTION calibratePen:
 				axis := X_AXIS;
 				moves := (savedPosX - posX) * stepsPerPixel;
 				posX := savedPosX;
+				
+				debugZUp := 0;
+				debugZDown := 0;
 			END_IF
 			
 	END_CASE

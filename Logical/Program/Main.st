@@ -16,9 +16,9 @@ PROGRAM _CYCLIC
 
    		State machine = CASE in CASE. Outer CASE = PHASE, inner CASE = STEP.
 
-   		WAIT_FOR_DRAWING --> HOME --> SHARPEN --> CALIBRATE --> RESUME --> DRAW --> FINISH
-        	                            ^                                   |
-            	                        |---------- needsSharpening --------|				*)
+   		WAIT_FOR_DRAWING --> HOME --> SHARPEN --> RESUME --> DRAW --> FINISH
+        	                            ^                     |
+            	                        |-- needsSharpening --|				*)
 
 	
 	CASE phase OF
@@ -42,13 +42,6 @@ PROGRAM _CYCLIC
 			Z_UP_BEFORE_SHARPEN --> X_TO_SHARPENER --> Z_INTO_SHARPENER --> SHARPENING --> Z_OUT_OF_SHARPENER   *)
 		SHARPEN:
 			sharpenPen;
-
-			
-		(* CALIBRATE: 
-			X_TO_ZERO --> Y_TO_ZERO --> Z_TO_PAPER_STOP --> Z_LIFT	*)	
-		CALIBRATE:
-			calibratePen;
-
 			
 		(* RESUME:    
 			X_TO_SAVED --> Y_TO_SAVED --> Z_TO_SAVED	*)

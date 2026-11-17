@@ -65,14 +65,14 @@ ACTION sharpenPen:
 				isSearchingForEndstop := FALSE;
 				moves := backOffMoves;
 			ELSIF ((NOT isSearchingForEndstop) AND (moves = 0) ) THEN
-				phase := CALIBRATE;
+				phase := RESUME;
 						
 				isSearchingForEndstop := TRUE;
 				sharpenStep := Z_UP_BEFORE_SHARPEN;
-				calibrateStep := X_TO_ZERO;
+				resumeStep := X_TO_SAVED;
 						
 				axis := X_AXIS;
-				moves := (0 - posX) * stepsPerPixel;
+				moves := (0 - posX) * 100;  // Var stepsPerPixel
 				posX := 0;
 			END_IF
 	END_CASE

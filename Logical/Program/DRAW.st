@@ -58,7 +58,7 @@ ACTION drawCommand:
 
 			IF (penAction = 'D') AND isPenUp THEN
 
-				moves := penSteps;
+				moves := penSteps +10;
 				isPenUp := FALSE;
 			ELSIF (penAction = 'U') AND NOT isPenUp THEN
 

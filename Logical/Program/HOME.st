@@ -13,10 +13,11 @@ ACTION homeAxis:
 
 			IF (NOT I_Endstop_Z) THEN
 				isSearchingForEndstop := FALSE;
-				moves := backOffMoves;
+				moves := homeOffsetZ;
 			ELSIF ((NOT isSearchingForEndstop) AND (moves = 0) ) THEN
 				isSearchingForEndstop := TRUE;
 				homeStep := HOME_X;
+				posZ := 0;
 			END_IF
 
 		HOME_X:
