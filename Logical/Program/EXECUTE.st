@@ -67,14 +67,14 @@ ACTION executeMove:
 				Q_Move_Z := NOT Q_Move_Z;
 				moves := moves +1;
 				
-				debugZDown := debugZDown +1;
+				posZ := posZ -1;
 			ELSIF moves > 0 THEN
 
 				Q_Dir_Z := TRUE;
 				Q_Move_Z := NOT Q_Move_Z;
 				moves := moves -1;
 				
-				debugZUp := debugZUp +1;
+				posZ := posZ +1;
 			END_IF
 		
 	END_CASE

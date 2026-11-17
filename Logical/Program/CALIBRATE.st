@@ -51,9 +51,7 @@ ACTION calibratePen:
 				axis := X_AXIS;
 				moves := (savedPosX - posX) * stepsPerPixel;
 				posX := savedPosX;
-				
-				debugZUp := 0;
-				debugZDown := 0;
+			
 			END_IF
 			
 	END_CASE
