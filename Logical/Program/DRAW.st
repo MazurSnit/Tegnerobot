@@ -62,7 +62,7 @@ ACTION drawCommand:
 				
 				IF ( NOT I_Endstop_Pen ) THEN
 					isSearchingForEndstop := FALSE;
-					// moves := -penBackOff;
+					moves := -penBackOff;
 					isPenUp := FALSE;
 				END_IF	
 				

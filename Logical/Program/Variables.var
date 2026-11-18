@@ -38,7 +38,7 @@ VAR
 	moves : INT := 0; (*Counter for steps left to move. Sign decides direction: (-) TOWARD ENDSTOP, (+) AWAY FROM ENDSTOP*)
 END_VAR
 VAR CONSTANT
-	stepsPerPixel : INT := 100; (*Steps per pixel*)
+	stepsPerPixel : INT := 50; (*Steps per pixel*)
 END_VAR
 (**)
 (*Position*)
@@ -56,7 +56,7 @@ VAR
 	cmdArray : ARRAY[1..cmdArraySize] OF STRING[11]; (*CMD array. Received from JAVA*)
 END_VAR
 VAR CONSTANT
-	cmdArraySize : INT := 25000; (*Max number of commands in cmdArray*)
+	cmdArraySize : INT := 32000; (*Max number of commands in cmdArray*)
 END_VAR
 VAR
 	cmdsReceived : INT := 0; (*Number of commands received from Java*)
@@ -135,7 +135,7 @@ VAR
 END_VAR
 VAR CONSTANT
 	penSteps : INT := 300; (*Steps to move pen UP*)
-	penBackOff : INT := 20; (*Steps pen moves up before drawing*)
+	penBackOff : INT := 0; (*Steps pen moves up before drawing*)
 END_VAR
 (**)
 (*FINISH*)
