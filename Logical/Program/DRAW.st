@@ -62,7 +62,7 @@ ACTION drawCommand:
 				
 				IF ( NOT I_Endstop_Pen ) THEN
 					isSearchingForEndstop := FALSE;
-					moves := -penBackOff;
+					// moves := -penBackOff;
 					isPenUp := FALSE;
 				END_IF	
 				
@@ -76,7 +76,7 @@ ACTION drawCommand:
 				drawStep := X_TO_TARGET;
 
 				IF (NOT isPenUp) THEN
-					drawnPixelCounter(posX := posX, targetPosX := targetPosX, posY := posY, targetPosY := targetPosY, reset := FALSE);
+					drawnPixelCounter(posX := posX, targetPosX := targetPosX, posY := posY, targetPosY := targetPosY, reset := FALSE, pixelLimit := sharpenAfterRows * (paperSizeSteps / stepsPerPixel));
 							
 					IF drawnPixelCounter.pixelLimitReached THEN
 						needsSharpening := TRUE;

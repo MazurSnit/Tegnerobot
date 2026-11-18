@@ -38,7 +38,7 @@ VAR
 	moves : INT := 0; (*Counter for steps left to move. Sign decides direction: (-) TOWARD ENDSTOP, (+) AWAY FROM ENDSTOP*)
 END_VAR
 VAR CONSTANT
-	stepsPerPixel : INT := 50; (*Steps per pixel*)
+	stepsPerPixel : INT := 100; (*Steps per pixel*)
 END_VAR
 (**)
 (*Position*)
@@ -97,9 +97,9 @@ END_VAR
 (**)
 (*HOME*)
 VAR CONSTANT
-	originOffsetX : INT := 9000; (*Steps from X-ENDSTOP to X = 0 (paper corner)*)
-	sharpenerOffsetX : INT := 900; (*Steps from X-ENDSTOP to above SHARPENER*)
-	homeOffsetY : INT := 2000; (*Steps from Y-ENDSTOP to Y=0 in coordinate system*)
+	originOffsetX : INT := 7500; (*Steps from X-ENDSTOP to X = 0 (paper corner)*)
+	sharpenerOffsetX : INT := 930; (*Steps from X-ENDSTOP to above SHARPENER*)
+	homeOffsetY : INT := 100; (*Steps from Y-ENDSTOP to Y=0 in coordinate system*)
 	homeOffsetZ : INT := 3500; (*Steps from Z-ENDSTOP to above SHARPENER*)
 END_VAR
 (**)
@@ -108,7 +108,7 @@ VAR
 	drawnPixelCounter : DrawnPixelCounter; (*Counts how many pixels the pen has drawn*)
 END_VAR
 VAR CONSTANT
-	pixelLimit : INT := 4000; (*Pixels drawn before SHARPEN is activated*)
+	sharpenAfterRows : INT := 4; (*Full rows across the paper drawn before sharpening*)
 END_VAR
 VAR
 	needsSharpening : BOOL := FALSE; (*TRUE when pen needs sharpening before next command*)
@@ -116,6 +116,7 @@ VAR
 END_VAR
 VAR CONSTANT
 	sharpenTime : TIME := T#3s; (*How long the sharpener runs for*)
+	paperSizeSteps : INT := 20000; (*Paper width in steps. 20.000 = 20 cm*)
 END_VAR
 (**)
 (*RESUME*)
@@ -133,8 +134,8 @@ VAR
 	barPos : INT; (*Position of '|' in cmdString*)
 END_VAR
 VAR CONSTANT
-	penSteps : INT := 200; (*Steps to move pen between UP and DOWN position*)
-	penBackOff : INT := 30; (*Steps pen moves up before drawing*)
+	penSteps : INT := 300; (*Steps to move pen UP*)
+	penBackOff : INT := 20; (*Steps pen moves up before drawing*)
 END_VAR
 (**)
 (*FINISH*)

@@ -6,6 +6,7 @@
 		posY : INT;
 		targetPosY : INT;
 		reset : BOOL;
+		pixelLimit : INT;
 	END_VAR
 	VAR_OUTPUT
 		pixelLimitReached : BOOL;
