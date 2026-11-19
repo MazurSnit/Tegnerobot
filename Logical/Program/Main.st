@@ -46,7 +46,7 @@ PROGRAM _CYCLIC
 			homeAxis;	// HOME_Z  -->  HOME_X  -->  HOME_Y
 
 			
-		(* SHARPEN: Sharpen pen when pixel limit is reached. *)   
+		(* SHARPEN: Sharpen pen at the beginning and when pixel limit is reached. *)   
 		SHARPEN:
 			sharpenPen;	// Z_UP_BEFORE_SHARPEN  -->  X_TO_SHARPENER  -->  Z_INTO_SHARPENER  -->  SHARPENING  -->  Z_OUT_OF_SHARPENER  -->  RESUME_X 
 			

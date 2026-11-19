@@ -10,6 +10,7 @@ ACTION homeAxis:
 	
 	CASE homeStep OF
 		
+		(* HOME the Z-axis. *)
 		HOME_Z:
 			axis := Z_AXIS;
 			
@@ -29,6 +30,7 @@ ACTION homeAxis:
 				homeStep := HOME_X;
 			END_IF
 
+		(* HOME the X-axis. *)
 		HOME_X:
 			axis := X_AXIS;
 
@@ -48,6 +50,7 @@ ACTION homeAxis:
 				posX := 0;
 			END_IF
 
+		(* HOME the Y-axis. *)
 		HOME_Y:
 			axis := Y_AXIS;
 

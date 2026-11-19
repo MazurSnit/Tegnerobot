@@ -1,31 +1,47 @@
 
 ACTION sharpenPen: 
 	
-(*   ---------------   SHARPEN   ---------------   *)
+	(* ---------------   SHARPEN   ---------------   
+		
+		Sharpens the pen. Runs after HOME and after DRAW when when pixel limit is reached.	 
+	
+		Z_UP_BEFORE_SHARPEN  -->  X_TO_SHARPENER  -->  Z_INTO_SHARPENER  -->  SHARPENING  -->  Z_OUT_OF_SHARPENER  -->  RESUME_X  -->  DRAW *)
+	
+	
 	CASE sharpenStep OF
-				
+		
+		(* Lift the pen, so it clears the sharpener. *)
 		Z_UP_BEFORE_SHARPEN:
 			axis := Z_AXIS;
 			moves := 0 - posZ;
 			
+			(* When move is complete, the pen is at Z = 0. Initiate X movement.  *)
 			IF  moves = 0 THEN
-				sharpenStep := X_TO_SHARPENER;
-						
-				axis := X_AXIS;
-				moves := (sharpenerOffsetX - originOffsetX) - posX * stepsPerPixel;
 				isPenUp := TRUE;
+				sharpenStep := X_TO_SHARPENER;
+				axis := X_AXIS;
+				
+				(* Target = Sharpener seen from paper origo in steps, where '-' is closer to endstop.
+						  = sharpenerOffsetX - originOffsetX
+				   Current = Pen position seen from paper origo in steps
+						   = posX * stepsPerPixel
+				   moves = target - current															*)
+				moves := (sharpenerOffsetX - originOffsetX) - posX * stepsPerPixel;  
 			END_IF
-					
+			
+		(* Move pen's X to sharpener. *)
 		X_TO_SHARPENER:
-					
+			
+			(* When above sharpener, initiate Z lowering to sharpener. *)
 			IF (moves = 0) THEN
 				sharpenStep := Z_INTO_SHARPENER;
 			END_IF
 					
-				
+		(* Lower pen into sharpener. *)		
 		Z_INTO_SHARPENER:
 			axis := Z_AXIS;
 			
+			(* When endstop is engaged, start the sharpener and move to SHARPENING. *)
 			IF (I_Endstop_Pen) THEN
 				moves := searchMoves;
 			ELSE
@@ -34,30 +50,33 @@ ACTION sharpenPen:
 				Q_Enable_Sharpener := TRUE;
 			END_IF
 
+		(* Sharpen pen while timer is on. *)
 		SHARPENING:
-
 			timer(IN := TRUE, PT := sharpenTime);
 			
+			(* When timer is done, initiate Z out of sharpener. *)
 			IF timer.Q THEN
 				Q_Enable_Sharpener := FALSE;
 				timer(IN := FALSE);
 				sharpenStep := Z_OUT_OF_SHARPENER;
 			END_IF
 
-			
+		(* Move pen out of sharpener. *)
 		Z_OUT_OF_SHARPENER:
 			axis := Z_AXIS;
 			moves := 0 - posZ;
 			
+			(* When pen is at Z = 0, initiate X movement back to drawing. *)
 			IF moves = 0 THEN
 				sharpenStep := RESUME_X;
 				axis := X_AXIS;
 				moves := posX * stepsPerPixel - (sharpenerOffsetX - originOffsetX);
 			END_IF
 		
-			
+		(* Move pen's X back to the drawing. *)
 		RESUME_X:
 			
+			(* When back at drawing, go to phase DRAW. *)
 			IF (moves = 0) THEN		
 				phase := DRAW;
 				drawStep := READ_CMD;
