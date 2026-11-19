@@ -1,16 +1,19 @@
 
 ACTION checkIfMoveIsValid: 
 
-	(*	An axis is disabled when it moves towards an endstop that is engaged.
+	(* ---------------   SAFETY CHECK   ---------------
+		
+		An axis is disabled when it moves towards an endstop that is engaged.
 		Moving away from an endstop is always allowed.
 		All endstops are NC: FALSE = engaged.
-		Direction comes from the sign of moves:
+	
+		Direction is read from the sign of moves:
 	
 			moves < 0  -->  towards X/Y/Z endstop
 			moves > 0  -->  towards pen stop (pen moves down)		*)
 	
 
-	(*	X-axis  *)
+	(*	---   X-axis   ---  *)
 	IF (NOT I_Endstop_X) AND (moves < 0) THEN
 		Q_Disable_X := TRUE;
 	ELSE
@@ -18,7 +21,7 @@ ACTION checkIfMoveIsValid:
 	END_IF
 
 	
-	(*	Y-axis	*)
+	(*	---   Y-axis   ---	*)
 	IF (NOT I_Endstop_Y) AND (moves < 0) THEN
 		Q_Disable_Y := TRUE;
 	ELSE
@@ -26,7 +29,7 @@ ACTION checkIfMoveIsValid:
 	END_IF
 
 	
-	(*	Z-axis	*)
+	(*	---   Z-axis   ---	*)
 	IF (NOT I_Endstop_Z) AND (moves < 0) THEN
 		Q_Disable_Z := TRUE;
 	ELSIF (NOT I_Endstop_Pen) AND (moves > 0) THEN
