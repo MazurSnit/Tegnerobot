@@ -4,7 +4,7 @@ ACTION executeMove:
 		
 	(*	----------   EXECUTE MOVE ONE AXIS  ----------	*)
 
-	(*	Executes the moves decided by state machine #1. One move (toggle) per cycle on the axis in 'axis'.
+	(*	Executes the moves decided by state machine. One move (toggle) per cycle on the axis in 'axis'.
 
 	IF axis = X_AXIS    -->   Move X-motor.
 	IF axis = Y_AXIS    -->   Move Y-motor.

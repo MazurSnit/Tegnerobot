@@ -15,6 +15,5 @@ FUNCTION_BLOCK DrawnPixelCounter
 		pixelCount := 0;
 		pixelLimitReached := FALSE;
 	END_IF
-	
-	
+
 END_FUNCTION_BLOCK
