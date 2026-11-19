@@ -110,7 +110,6 @@ VAR CONSTANT
 	sharpenAfterRows : INT := 4; (*Full rows across the paper drawn before sharpening*)
 END_VAR
 VAR
-	needsSharpening : BOOL := FALSE; (*TRUE when pen needs sharpening before next command*)
 	timer : TON; (*Timer for sharpener*)
 END_VAR
 VAR CONSTANT

@@ -18,7 +18,7 @@ PROGRAM _CYCLIC
 
    		WAIT_FOR_DRAWING --> HOME --> SHARPEN --> RESUME --> DRAW --> FINISH
         	                            ^                     |
-            	                        |-- needsSharpening --|				*)
+            	              |-- drawnPixelCounter.pixelLimitReached --|				*)
 
 	
 	CASE phase OF

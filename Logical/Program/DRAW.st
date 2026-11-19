@@ -7,21 +7,17 @@ ACTION drawCommand:
 				
 		READ_CMD:
 					
-			IF needsSharpening THEN
-				needsSharpening := FALSE;
-
+			IF drawnPixelCounter.pixelLimitReached THEN
+				
 				drawnPixelCounter(posX := posX, targetPosX := targetPosX, posY := posY, targetPosY := targetPosY, reset := TRUE);
+				
 				phase := SHARPEN;
 				sharpenStep := Z_UP_BEFORE_SHARPEN;
-
 						
-			ELSIF (cmdString = '') AND (cmdIndex <= cmdsReceived) THEN
-						
+			ELSIF cmdIndex <= cmdsReceived THEN
 				cmdString := cmdArray[cmdIndex];
 				cmdArray[cmdIndex] := '';
-				cmdIndex := cmdIndex +1;
-													
-			ELSIF FIND(cmdString, '|') > 0 THEN
+				
 				penAction := LEFT(cmdString, 1);
 				commaPos  := FIND(cmdString, ',');
 				barPos    := FIND(cmdString, '|');
@@ -36,13 +32,11 @@ ACTION drawCommand:
 
 				targetPosX := STRING_TO_INT( MID(cmdString, commaPos - 2, 2) );
 				targetPosY := STRING_TO_INT( MID(cmdString, barPos - commaPos - 1, commaPos + 1) );
-
-				(* Clear out the string	*)
-				cmdString := '';
-
+				
+				cmdIndex := cmdIndex +1;
 				drawStep := Z_TO_TARGET;
 				
-			ELSIF (cmdString = '') AND isAllReceived AND (cmdIndex > cmdsReceived) THEN
+			ELSE
 				phase := FINISH;
 				finishStep := PARK_Z;
 						
@@ -76,9 +70,6 @@ ACTION drawCommand:
 				IF (NOT isPenUp) THEN
 					drawnPixelCounter(posX := posX, targetPosX := targetPosX, posY := posY, targetPosY := targetPosY, reset := FALSE, pixelLimit := sharpenAfterRows * (paperSizeSteps / stepsPerPixel));
 							
-					IF drawnPixelCounter.pixelLimitReached THEN
-						needsSharpening := TRUE;
-					END_IF
 				END_IF
 						
 				isSearchingForEndstop := TRUE;
