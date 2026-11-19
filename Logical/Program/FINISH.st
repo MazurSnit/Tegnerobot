@@ -1,31 +1,48 @@
 
 ACTION parkPenAndShowDrawing:
 
+		(* ---------------   FINISH   ---------------
+		
+			Park the robot and present the drawing.
+
+			PARK_Z --> PARK_X --> PARK_Y --> PARKED  *)
+	
+	
 	CASE finishStep OF
+	
+		(* Lift the pen to clear the sharpener. *)
 		PARK_Z:
 			axis := Z_AXIS;
 			moves := 0 - posZ;
 			
+			(* If move is complete, then initiate X park. *)
 			IF moves = 0 THEN
 				finishStep := PARK_X;
 				axis := X_AXIS;
+				
+				(* Target = Sharpener seen from paper origo in steps, where '-' is closer to endstop.
+						  = sharpenerOffsetX - originOffsetX
+				   Current = Pen position seen from paper origo in steps
+						   = posX * stepsPerPixel
+				   moves = target - current															*)
 				moves := (sharpenerOffsetX - originOffsetX) - posX * stepsPerPixel;
 				isPenUp := TRUE;
 			END_IF
 			
-				
-
+		(* Move the pen out of the way of the drawing. *)
 		PARK_X:
 			
+			(* If move is complete, then initiate Y park. *)
 			IF moves = 0 THEN
 				finishStep := PARK_Y;
 				axis := Y_AXIS;
 				moves := (parkOffsetY - homeOffsetY) - posY * stepsPerPixel;
 			END_IF
 			
-
+		(* Display the finished drawing. *)
 		PARK_Y:
 
+			(* If move is complete, then initiate PARKED. *)
 			IF moves = 0 THEN
 				finishStep := PARKED;
 				axis := NO_AXIS;
