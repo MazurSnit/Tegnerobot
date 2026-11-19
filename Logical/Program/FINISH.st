@@ -4,7 +4,6 @@ ACTION parkPenAndShowDrawing:
 	CASE finishStep OF
 		PARK_Z:
 			axis := Z_AXIS;
-
 			moves := 0 - posZ;
 			
 			IF moves = 0 THEN
@@ -17,8 +16,7 @@ ACTION parkPenAndShowDrawing:
 				
 
 		PARK_X:
-			axis := X_AXIS;
-
+			
 			IF moves = 0 THEN
 				finishStep := PARK_Y;
 				axis := Y_AXIS;
@@ -27,7 +25,6 @@ ACTION parkPenAndShowDrawing:
 			
 
 		PARK_Y:
-			axis := Y_AXIS;
 
 			IF moves = 0 THEN
 				finishStep := PARKED;
