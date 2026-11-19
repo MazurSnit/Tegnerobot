@@ -9,7 +9,6 @@ ACTION drawCommand:
 					
 			IF needsSharpening THEN
 				savedPosX := posX;
-				savedPenUp := isPenUp;
 				needsSharpening := FALSE;
 
 				drawnPixelCounter(posX := posX, targetPosX := targetPosX, posY := posY, targetPosY := targetPosY, reset := TRUE);

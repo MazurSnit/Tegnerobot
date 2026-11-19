@@ -5,7 +5,6 @@ VAR
 	phase : PHASE := WAIT_FOR_DRAWING; (*Describes what PHASE we are currently in*)
 	homeStep : HOME_STEP := HOME_Z; (*Describes what step of the HOME sequence we are currently in*)
 	sharpenStep : SHARPEN_STEP := Z_UP_BEFORE_SHARPEN; (*Describes what step of the SHARPEN sequence we are currently in*)
-	resumeStep : RESUME_STEP := X_TO_SAVED; (*Describes what step of the RESUME process we are currently in*)
 	drawStep : DRAW_STEP := READ_CMD; (*Describes what step of the DRAW sequence we are currently in*)
 	finishStep : FINISH_STEP := PARK_Z; (*Describes what step of the FINISH sequence we are currently in*)
 END_VAR
@@ -122,7 +121,6 @@ END_VAR
 (*RESUME*)
 VAR
 	savedPosX : INT := 0; (*X position before SHARPEN*)
-	savedPenUp : BOOL := TRUE; (*isPenUp before SHARPEN*)
 END_VAR
 (**)
 (*DRAW*)

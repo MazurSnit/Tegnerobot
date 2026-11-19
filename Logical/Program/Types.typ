@@ -40,11 +40,6 @@ TYPE
 		SHARPENING, (*Sharpening pen for sharpenTime*)
 		Z_OUT_OF_SHARPENER (*Moving pen out of sharpener*)
 		);
-	RESUME_STEP : 
-		( (*STEPS in RESUME phase*)
-		X_TO_SAVED, (*Moving pen back to X-position where we left off*)
-		Z_TO_SAVED (*Moving pen back to Z-position where we left off*)
-		);
 	DRAW_STEP : 
 		( (*STEPS in DRAW phase*)
 		READ_CMD, (*Reading syntax string*)

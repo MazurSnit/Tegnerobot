@@ -44,7 +44,7 @@ PROGRAM _CYCLIC
 			sharpenPen;
 			
 		(* RESUME:    
-			X_TO_SAVED --> Y_TO_SAVED --> Z_TO_SAVED	*)
+			X_TO_SAVED --> Z_TO_SAVED	*)
 		RESUME:
 			resumeDrawing;
 			

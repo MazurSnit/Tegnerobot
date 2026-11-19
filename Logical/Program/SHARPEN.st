@@ -55,7 +55,6 @@ ACTION sharpenPen:
 				phase := RESUME;
 
 				sharpenStep := Z_UP_BEFORE_SHARPEN;
-				resumeStep := X_TO_SAVED;
 				isPenUp := TRUE;
 						
 				axis := X_AXIS;
