@@ -34,27 +34,27 @@ PROGRAM _CYCLIC
 	
 	CASE phase OF
 		
-		(* WAIT FOR DRAWING: Runs TCP with JAVA to receive cmdArray. *)	
+		(* Run TCP with JAVA to receive cmdArray. *)	
 		WAIT_FOR_DRAWING:
 			runTcpServer;
 			IF isAllReceived AND tcpState = TCPSTATE_FINISHED THEN
 				phase := HOME;
 			END_IF
 			
-		(* HOME: Find endstops to calibrate location. *)		
+		(* Find endstops to calibrate location. *)		
 		HOME:
 			homeAxis;	// HOME_Z  -->  HOME_X  -->  HOME_Y
 
 			
-		(* SHARPEN: Sharpen pen at the beginning and when pixel limit is reached. *)   
+		(* Sharpen pen at the beginning and when pixel limit is reached. *)   
 		SHARPEN:
 			sharpenPen;	// Z_UP_BEFORE_SHARPEN  -->  X_TO_SHARPENER  -->  Z_INTO_SHARPENER  -->  SHARPENING  -->  Z_OUT_OF_SHARPENER  -->  RESUME_X 
 			
-		(* DRAW: Read commands. *)     
+		(* Read commands. *)     
 		DRAW:
 			drawCommand;	// READ_CMD  -->  Z_TO_TARGET  -->  X_TO_TARGET  -->  Y_TO_TARGET  -->  READ_CMD / SHARPEN / FINISH
 		
-		(* FINISH: Park the robot and present the drawing. *)
+		(* Park the robot and present the drawing. *)
 		FINISH:
 			parkPenAndShowDrawing;	// PARK_Z --> PARK_X --> PARK_Y --> PARKED
 		
