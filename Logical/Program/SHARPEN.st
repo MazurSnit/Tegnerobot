@@ -37,7 +37,7 @@ ACTION sharpenPen:
 				sharpenStep := Z_INTO_SHARPENER;
 			END_IF
 					
-		(* Lower pen into sharpener. *)		
+		(* Search down until the pen endstop is pressed *)		
 		Z_INTO_SHARPENER:
 			axis := Z_AXIS;
 			
