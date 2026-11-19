@@ -8,7 +8,6 @@ ACTION drawCommand:
 		READ_CMD:
 					
 			IF needsSharpening THEN
-				savedPosX := posX;
 				needsSharpening := FALSE;
 
 				drawnPixelCounter(posX := posX, targetPosX := targetPosX, posY := posY, targetPosY := targetPosY, reset := TRUE);

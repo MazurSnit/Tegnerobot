@@ -12,7 +12,6 @@ TYPE
 		WAIT_FOR_DRAWING, (*Wait for PLC to receive commands from JAVA*)
 		HOME, (*Find ENDSTOPS*)
 		SHARPEN, (*Sharpen the pen*)
-		RESUME, (*Return to saved location before SHARPEN*)
 		DRAW, (*Draw on paper*)
 		FINISH (*Park pen and show drawing*)
 		);
@@ -38,7 +37,8 @@ TYPE
 		X_TO_SHARPENER, (*Moving pen to above the sharpener*)
 		Z_INTO_SHARPENER, (*Moving pen into the sharpener until PEN-ENDSTOP is engaged*)
 		SHARPENING, (*Sharpening pen for sharpenTime*)
-		Z_OUT_OF_SHARPENER (*Moving pen out of sharpener*)
+		Z_OUT_OF_SHARPENER, (*Moving pen out of sharpener*)
+		RESUME_X (*Move X back to the drawing*)
 		);
 	DRAW_STEP : 
 		( (*STEPS in DRAW phase*)

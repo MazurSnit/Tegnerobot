@@ -118,11 +118,6 @@ VAR CONSTANT
 	paperSizeSteps : INT := 20000; (*Paper width in steps. 20.000 = 20 cm*)
 END_VAR
 (**)
-(*RESUME*)
-VAR
-	savedPosX : INT := 0; (*X position before SHARPEN*)
-END_VAR
-(**)
 (*DRAW*)
 VAR
 	cmdIndex : {REDUND_UNREPLICABLE} INT := 1; (*CMD index. What command are we reading in the array (Starts from 1!)*)
