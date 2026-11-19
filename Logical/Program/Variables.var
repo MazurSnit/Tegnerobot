@@ -34,7 +34,7 @@ END_VAR
 (*Movement*)
 VAR
 	axis : AXIS := Z_AXIS; (*Describes what AXIS we are currently using*)
-	moves : INT := 0; (*Counter for steps left to move. Sign decides direction: (-) TOWARD ENDSTOP, (+) AWAY FROM ENDSTOP*)
+	moves : INT := 0; (*Counter for steps left to move. Sign decides direction: '-' TOWARD ENDSTOP, '+' AWAY FROM ENDSTOP*)
 END_VAR
 VAR CONSTANT
 	stepsPerPixel : INT := 50; (*Steps per pixel*)
@@ -132,5 +132,5 @@ END_VAR
 (**)
 (*FINISH*)
 VAR CONSTANT
-	parkOffsetY : INT := 7000; (*Steps from Y-ENDSTOP to park position*)
+	parkOffsetY : INT := 10000; (*Steps from Y-ENDSTOP to park position*)
 END_VAR

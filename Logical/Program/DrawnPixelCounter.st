@@ -1,17 +1,21 @@
-(*	----------   PIXEL COUNTER   ----------	 *)
-
-(*	Counts every pixel, when PEN is down and drawing. 
-	When limit is reached, it sets pixelLimitReached to TRUE tiggering a SHARPENING in CYCLIC. *)
 
 FUNCTION_BLOCK DrawnPixelCounter
 	
-	pixelCount := pixelCount + ABS (posX - targetPosX) + ABS (posY - targetPosY);
+	(* 	----------   PIXEL COUNTER   ----------	
 	
-	IF pixelCount > pixelLimit THEN
+		Counts every pixel, when PEN is down and drawing. 
+		When LIMIT is reached, it sets pixelLimitReached TO TRUE tiggering a SHARPENING in CYCLIC. *)
+	
+	
+	pixelCount := pixelCount + ABS (posX - targetPosX) + ABS (posY - targetPosY);  // Count pixels drawn on X and Y.
+	
+	(* Show when the count reaches the limit. *)
+	IF pixelCount >= pixelLimit THEN  
 		pixelLimitReached := TRUE;
 	END_IF
 	
-	IF reset THEN
+	(* Reset counter when reset = TRUE. *)
+	IF reset THEN  // 
 		pixelCount := 0;
 		pixelLimitReached := FALSE;
 	END_IF

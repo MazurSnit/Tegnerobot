@@ -1,6 +1,6 @@
 PROGRAM _INIT
 
-	(* Initial values are set in Variables. *)
+	// Initial values are set in Variables.
 
 END_PROGRAM
 
@@ -43,20 +43,20 @@ PROGRAM _CYCLIC
 			
 		(* HOME: Find endstops to calibrate location. *)		
 		HOME:
-			homeAxis;	(* HOME_Z  -->  HOME_X  -->  HOME_Y *)
+			homeAxis;	// HOME_Z  -->  HOME_X  -->  HOME_Y
 
 			
 		(* SHARPEN: Sharpen pen when pixel limit is reached. *)   
 		SHARPEN:
-			sharpenPen;	(* Z_UP_BEFORE_SHARPEN  -->  X_TO_SHARPENER  -->  Z_INTO_SHARPENER  -->  SHARPENING  -->  Z_OUT_OF_SHARPENER  -->  RESUME_X *)
+			sharpenPen;	// Z_UP_BEFORE_SHARPEN  -->  X_TO_SHARPENER  -->  Z_INTO_SHARPENER  -->  SHARPENING  -->  Z_OUT_OF_SHARPENER  -->  RESUME_X 
 			
 		(* DRAW: Read commands. *)     
 		DRAW:
-			drawCommand;	(* READ_CMD  -->  Z_TO_TARGET  -->  X_TO_TARGET  -->  Y_TO_TARGET  -->  READ_CMD / SHARPEN / FINISH *)
+			drawCommand;	// READ_CMD  -->  Z_TO_TARGET  -->  X_TO_TARGET  -->  Y_TO_TARGET  -->  READ_CMD / SHARPEN / FINISH
 		
 		(* FINISH: Park the robot and present the drawing. *)
 		FINISH:
-			parkPenAndShowDrawing;	(* PARK_Z --> PARK_X --> PARK_Y --> PARKED	*)
+			parkPenAndShowDrawing;	// PARK_Z --> PARK_X --> PARK_Y --> PARKED
 		
 	END_CASE
 
@@ -82,7 +82,6 @@ END_PROGRAM
 
 PROGRAM _EXIT
 	
-	(* Make sure the TCP is exited, when program is stopped. *)
-	tcpExit;
+	tcpExit;  // Make sure the TCP is exited, when program is stopped.
 	
 END_PROGRAM
