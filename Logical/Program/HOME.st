@@ -19,14 +19,9 @@ ACTION homeAxis:
 				moves := -searchMoves;
 			END_IF
 			
-			(* When endstop is found, stop searching and move to offset. 
-			   When move to offset is done, start searching X.				*)
+			(* When endstop is found, start searching X. *)
 			IF (NOT I_Endstop_Z) THEN
-				isSearchingForEndstop := FALSE;
-				moves := homeOffsetZ;
-			ELSIF (NOT isSearchingForEndstop) AND (moves = 0) THEN
-				posZ := 0;
-				isSearchingForEndstop := TRUE;
+				moves := 0;
 				homeStep := HOME_X;
 			END_IF
 

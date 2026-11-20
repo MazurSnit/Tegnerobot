@@ -44,7 +44,6 @@ END_VAR
 VAR
 	posX : INT; (*Current X position of pen in coordinate system*)
 	posY : INT; (*Current Y position of pen in coordinate system*)
-	posZ : INT; (*Current Z position of pen in coordinate system. 0 = safe height above sharpener. UNIT = STEPS, + is towards paper.*)
 	isPenUp : BOOL; (*The pen is lifted from the paper when TRUE*)
 	targetPosX : INT; (*X position of command*)
 	targetPosY : INT; (*Y position of command*)
@@ -99,7 +98,6 @@ VAR CONSTANT
 	originOffsetX : INT := 7500; (*Steps from X-ENDSTOP to X = 0 (paper corner)*)
 	sharpenerOffsetX : INT := 930; (*Steps from X-ENDSTOP to above SHARPENER*)
 	homeOffsetY : INT := 100; (*Steps from Y-ENDSTOP to Y=0 in coordinate system*)
-	homeOffsetZ : INT := 3500; (*Steps from Z-ENDSTOP to above SHARPENER*)
 END_VAR
 (**)
 (*SHARPEN*)

@@ -27,8 +27,8 @@ TYPE
 		);
 	HOME_STEP : 
 		( (*STEPS in HOME phase*)
-		HOME_Z, (*Find Z-ENDSTOP and back off*)
-		HOME_X, (*Find X-ENDSTOP and back off to SHARPENER*)
+		HOME_Z, (*Find Z-ENDSTOP*)
+		HOME_X, (*Find X-ENDSTOP and back off to X=0 in coordinate system*)
 		HOME_Y (*Find Y-ENDSTOP and back off to Y=0 in coordinate system*)
 		);
 	SHARPEN_STEP : 
@@ -37,7 +37,7 @@ TYPE
 		X_TO_SHARPENER, (*Moving pen to above the sharpener*)
 		Z_INTO_SHARPENER, (*Moving pen into the sharpener until PEN-ENDSTOP is engaged*)
 		SHARPENING, (*Sharpening pen for sharpenTime*)
-		Z_OUT_OF_SHARPENER, (*Moving pen out of sharpener*)
+		Z_OUT_OF_SHARPENER, (*Lift pen to Z-ENDSTOP to ensure no collision with the sharpener*)
 		RESUME_X (*Move X back to the drawing*)
 		);
 	DRAW_STEP : 

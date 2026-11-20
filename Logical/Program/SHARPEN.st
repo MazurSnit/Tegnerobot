@@ -10,13 +10,16 @@ ACTION sharpenPen:
 	
 	CASE sharpenStep OF
 		
-		(* Lift the pen, so it clears the sharpener. *)
+		(* Lift the pen to the Z-endstop, so it clears the sharpener. *)
 		Z_UP_BEFORE_SHARPEN:
 			axis := Z_AXIS;
-			moves := 0 - posZ;
 			
-			(* When move is complete, the pen is at Z = 0. Initiate X movement.  *)
-			IF  moves = 0 THEN
+			IF isSearchingForEndstop THEN
+				moves := -searchMoves;
+			END_IF
+
+			(* When the Z-endstop is reached, the pen is at the top. Initiate X movement. *)
+			IF (NOT I_Endstop_Z) THEN
 				isPenUp := TRUE;
 				sharpenStep := X_TO_SHARPENER;
 				axis := X_AXIS;
@@ -37,7 +40,7 @@ ACTION sharpenPen:
 				sharpenStep := Z_INTO_SHARPENER;
 			END_IF
 					
-		(* Search down until the pen endstop is pressed *)		
+			(* Search down until the pen endstop is pressed *)		
 		Z_INTO_SHARPENER:
 			axis := Z_AXIS;
 			
@@ -64,15 +67,18 @@ ACTION sharpenPen:
 		(* Move pen out of sharpener. *)
 		Z_OUT_OF_SHARPENER:
 			axis := Z_AXIS;
-			moves := 0 - posZ;
 			
-			(* When pen is at Z = 0, initiate X movement back to drawing. *)
-			IF moves = 0 THEN
+			IF isSearchingForEndstop THEN
+				moves := -searchMoves;
+			END_IF
+			
+			(* When the Z-endstop is reached, initiate X movement back to drawing. *)
+			IF (NOT I_Endstop_Z) THEN
 				sharpenStep := RESUME_X;
 				axis := X_AXIS;
 				moves := posX * stepsPerPixel - (sharpenerOffsetX - originOffsetX);
 			END_IF
-		
+	
 		(* Move pen's X back to the drawing. *)
 		RESUME_X:
 			

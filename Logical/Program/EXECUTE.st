@@ -44,17 +44,15 @@ ACTION executeMove:
 		(* Move Z-axis. *)	
 		Z_AXIS:
 			
-			(* Execute and count the move. Also count the step for posZ. *)
+			(* Execute and count the move. *)
 			IF moves < 0 THEN
 				Q_Dir_Z := FALSE;
 				Q_Move_Z := NOT Q_Move_Z;
 				moves := moves +1;
-				posZ := posZ -1;
 			ELSIF moves > 0 THEN
 				Q_Dir_Z := TRUE;
 				Q_Move_Z := NOT Q_Move_Z;
 				moves := moves -1;
-				posZ := posZ +1;
 			END_IF
 		
 	END_CASE

@@ -10,13 +10,17 @@ ACTION parkPenAndShowDrawing:
 	
 	CASE finishStep OF
 	
-		(* Lift the pen to clear the sharpener. *)
+		
+		(* Lift the pen to the Z-endstop to clear the sharpener. *)
 		PARK_Z:
 			axis := Z_AXIS;
-			moves := 0 - posZ;
 			
-			(* If move is complete, then initiate X park. *)
-			IF moves = 0 THEN
+			IF isSearchingForEndstop THEN
+				moves := -searchMoves;
+			END_IF
+			
+			(* When the Z-endstop is reached, initiate X park. *)
+			IF (NOT I_Endstop_Z) THEN
 				finishStep := PARK_X;
 				axis := X_AXIS;
 				
