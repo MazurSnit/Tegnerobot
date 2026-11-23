@@ -3,11 +3,12 @@ ACTION runTcpServer:
 
 	
 	(* ---TCP Talking to java--- *)
-	(* Java calls the PLC and then they take turns going back and fourth.
-		Every command gets its own box in cmdArray, the first one in cmdArray[1], the next in cmdArray[2] and so on.
-		READ_CMD takes them out again and draws them, while new commands keep coming in. And then after DONE| it hangs up. *)
+	(* Java calls the PLC and then they take turns going back and forth.
+		Every command gets its own index in cmdArray.
+		READ_CMD takes them out again and draws them and then after DONE| it hangs up. *)
 	CASE (tcpState) OF
-
+		
+		(* Open port 12345 *)
 		TCPSTATE_OPEN_SOCKET:
 			tcpOpen.enable := TRUE;
 			tcpOpen.port := tcpPort;
@@ -18,6 +19,7 @@ ACTION runTcpServer:
 				tcpState := TCPSTATE_WAIT4CONNECTION;
 			END_IF
 
+		(* Wait for Java to connect *)
 		TCPSTATE_WAIT4CONNECTION:
 			tcpServer.enable := TRUE;
 			tcpServer.ident := tcpOpen.ident;
@@ -26,15 +28,16 @@ ACTION runTcpServer:
 			IF (tcpServer.status = ERR_OK) THEN
 				tcpState := TCPSTATE_WAIT4ROOM;
 			END_IF
-
+		
+		(* Wait until there is room in cmdArray *)
 		TCPSTATE_WAIT4ROOM:
-			(* Asks for the next command as long as cmdArray still has a free slot. *)
+			(* Asks for the next command as long as cmdArray has a free slot. *)
 			IF (writeIndex <= cmdArraySize) THEN
 				tcpState := TCPSTATE_SEND_READY;
 			END_IF
-
+		
+		(* Send READY| to Java and then recieve the next command. If sending fails with a real error then PLC hangs up *)
 		TCPSTATE_SEND_READY:
-			(*Tells java to send the next command*)
 			tcpSend.enable := TRUE;
 			tcpSend.ident := tcpServer.identclnt;
 			tcpSend.pData := ADR(msgReady);
@@ -46,17 +49,19 @@ ACTION runTcpServer:
 				tcpState := TCPSTATE_CLOSE;
 			END_IF
 
+		(* Collects the text from java in javaMsg until the | arrives.
+			Then it is either DONE| or a command. The command then goes into the next free box of cmdArray
+			with its | still on the end because READ_CMD requires it. *)
 		TCPSTATE_RECEIVE:
-			(* Collects the text from java in javaMsg until the | arrives.
-				Then it is either DONE| or a command. The command then goes into the next free box of cmdArray
-				with its | still on the end because READ_CMD requires it. *)
 			barPosition := FIND(javaMsg, '|');
 
 			IF (barPosition > 0) THEN
+				(* If javaMsg is DONE| then the plc hangs up *)
 				IF (javaMsg = 'DONE|') THEN
 					isAllReceived := TRUE;
 					tcpState := TCPSTATE_CLOSE;
 				ELSE
+				(* If javaMsg is not equal to DONE|, then the PLC stores a command *)
 					cmdArray[writeIndex] := LEFT(javaMsg, barPosition);
 					writeIndex := writeIndex + 1;
 					cmdsReceived := cmdsReceived + 1;
@@ -65,6 +70,7 @@ ACTION runTcpServer:
 				javaMsg := '';
 
 			ELSE
+			(* If no | yet then we recieve more from Java and add it to the end of javaMsg *)
 				freeSpace := 80 - LEN(javaMsg);
 				tcpRecv.enable := TRUE;
 				tcpRecv.ident := tcpServer.identclnt;
@@ -84,12 +90,12 @@ ACTION runTcpServer:
 			END_IF
 
 		TCPSTATE_CLOSE:
-			(* Close the CLIENT (connection to Java) *)
+			(* Close the connection to Java *)
 			tcpCloseClnt.enable := TRUE;
 			tcpCloseClnt.ident := tcpServer.identclnt;
 			tcpCloseClnt();
-
-			(* Close the SEVER (port is released) *)
+			
+			(* Close the server so port 12345 is free again *)
 			tcpCloseServ.enable := TRUE;
 			tcpCloseServ.ident := tcpOpen.ident;
 			tcpCloseServ();
@@ -106,6 +112,7 @@ ACTION runTcpServer:
 END_ACTION
 
 
+(* tcpExit runs when the program stops. It closes the connection to Java and the port, so port 12345 is free the next time the program starts. *)
 ACTION tcpExit:
 
 	tcpCloseClnt.enable := TRUE;
