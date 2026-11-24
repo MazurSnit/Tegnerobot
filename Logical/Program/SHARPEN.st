@@ -24,23 +24,28 @@ ACTION sharpenPen:
 				sharpenStep := X_TO_SHARPENER;
 				axis := X_AXIS;
 				
-				(* Target = Sharpener seen from paper origo in steps, where '-' is closer to endstop.
-						  = sharpenerOffsetX - originOffsetX
-				   Current = Pen position seen from paper origo in steps
-						   = posX * stepsPerPixel
-				   moves = target - current															*)
-				moves := (sharpenerOffsetX - originOffsetX) - posX * stepsPerPixel;  
+				(* Find the x endstop	*)
+				moves := -searchMoves;  
 			END_IF
 			
 		(* Move pen's X to sharpener. *)
 		X_TO_SHARPENER:
 			
-			(* When above sharpener, initiate Z lowering to sharpener. *)
-			IF (moves = 0) THEN
+			(* Keep moving until endstop is hit *)
+			IF isSearchingForEndstop THEN
+				moves := -searchMoves;
+			END_IF
+			
+			(* When the endstop is reached, stop searching and move back to sharpener, and go down into the sharpener *)
+			IF (NOT I_Endstop_X) THEN
+				isSearchingForEndstop := FALSE;
+				moves := sharpenerOffsetX;
+			ELSIF (NOT isSearchingForEndstop) AND (moves = 0) THEN
+				isSearchingForEndstop := TRUE;
 				sharpenStep := Z_INTO_SHARPENER;
 			END_IF
 					
-			(* Search down until the pen endstop is pressed *)		
+		(* Search down until the pen endstop is pressed *)		
 		Z_INTO_SHARPENER:
 			axis := Z_AXIS;
 			
@@ -48,14 +53,18 @@ ACTION sharpenPen:
 			IF (I_Endstop_Pen) THEN
 				moves := searchMoves;
 			ELSE
-				moves := 0;
+				moves := -inSharpenerSteps;
 				sharpenStep := SHARPENING;
-				Q_Enable_Sharpener := TRUE;
 			END_IF
 
 		(* Sharpen pen while timer is on. *)
 		SHARPENING:
-			timer(IN := TRUE, PT := sharpenTime);
+			
+			(* When the pen is lifted a bit, to make room for the sharpener to turn, then start the sharpener *)
+			IF (moves = 0) THEN
+				Q_Enable_Sharpener := TRUE;
+				timer(IN := TRUE, PT := sharpenTime);
+			END_IF
 			
 			(* When timer is done, initiate Z out of sharpener. *)
 			IF timer.Q THEN

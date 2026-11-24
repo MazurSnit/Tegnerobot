@@ -96,7 +96,7 @@ END_VAR
 (*HOME*)
 VAR CONSTANT
 	originOffsetX : INT := 7500; (*Steps from X-ENDSTOP to X = 0 (paper corner)*)
-	sharpenerOffsetX : INT := 930; (*Steps from X-ENDSTOP to above SHARPENER*)
+	sharpenerOffsetX : INT := 910; (*Steps from X-ENDSTOP to above SHARPENER*)
 	homeOffsetY : INT := 100; (*Steps from Y-ENDSTOP to Y=0 in coordinate system*)
 END_VAR
 (**)
@@ -105,10 +105,11 @@ VAR
 	drawnPixelCounter : DrawnPixelCounter; (*Counts how many pixels the pen has drawn*)
 END_VAR
 VAR CONSTANT
-	sharpenAfterRows : INT := 4; (*Full rows across the paper drawn before sharpening*)
+	sharpenAfterRows : INT := 2; (*Full rows across the paper drawn before sharpening*)
 END_VAR
 VAR
 	timer : TON; (*Timer for sharpener*)
+	inSharpenerSteps : INT := 10; (*Amount of steps that the pencil will move up when hitting the endstop in the sharpener*)
 END_VAR
 VAR CONSTANT
 	sharpenTime : TIME := T#3s; (*How long the sharpener runs for*)
