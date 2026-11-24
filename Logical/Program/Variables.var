@@ -105,7 +105,7 @@ VAR
 	drawnPixelCounter : DrawnPixelCounter; (*Counts how many pixels the pen has drawn*)
 END_VAR
 VAR CONSTANT
-	sharpenAfterRows : INT := 2; (*Full rows across the paper drawn before sharpening*)
+	sharpenAfterRows : INT := 4; (*Full rows across the paper drawn before sharpening*)
 END_VAR
 VAR
 	timer : TON; (*Timer for sharpener*)
