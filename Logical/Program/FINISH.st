@@ -40,7 +40,7 @@ ACTION parkPenAndShowDrawing:
 			axis := Y_AXIS;
 				
 			IF firstCycle THEN	
-				moves := (parkOffsetY - originOffsetY) - posY * stepsPerPixel;
+				moves := (parkOffsetY - originOffsetY) - posY * movesPerPixel;
 				firstCycle := FALSE;
 			END_IF
 			

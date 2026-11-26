@@ -81,7 +81,7 @@ ACTION drawCommand:
 				
 				IF (NOT isPenUp) THEN
 					drawnPixelCounter(posX := posX, targetPosX := targetPosX, posY := posY, targetPosY := targetPosY, 
-									  reset := FALSE, pixelLimit := sharpenAfterRows * (paperSizeSteps / stepsPerPixel));
+									  reset := FALSE, pixelLimit := sharpenAfterRows * (paperSizeSteps / movesPerPixel));
 				END_IF
 				
 			END_IF
@@ -91,7 +91,7 @@ ACTION drawCommand:
 			axis := X_AXIS;	
 			
 			IF firstCycle THEN
-				moves := (targetPosX - posX) * stepsPerPixel;
+				moves := (targetPosX - posX) * movesPerPixel;
 				posX := targetPosX;
 				firstCycle := FALSE;
 			END_IF
@@ -107,7 +107,7 @@ ACTION drawCommand:
 			axis := Y_AXIS;
 			
 			IF firstCycle THEN
-				moves := (targetPosY - posY) * stepsPerPixel;
+				moves := (targetPosY - posY) * movesPerPixel;
 				posY := targetPosY;
 				firstCycle := FALSE;
 			END_IF

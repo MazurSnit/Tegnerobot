@@ -27,7 +27,7 @@ ACTION homeAxis:
 			(* When endstop is found, start homing Y. *)
 			IF (NOT I_Endstop_X) THEN
 				moves := 0;
-				posX := -originOffsetX / stepsPerPixel;  // Calculate X-coordinate for endstop in coordinate system, seen from origin.
+				posX := -originOffsetX / movesPerPixel;  // Calculate X-coordinate for endstop in coordinate system, seen from origin.
 				
 				homeStep := HOME_Y;
 			END_IF				
@@ -39,7 +39,7 @@ ACTION homeAxis:
 			(* When endstop is found, start phase SHARPEN. *)
 			IF (NOT I_Endstop_Y) THEN
 				moves := 0;
-				posY := -originOffsetY / stepsPerPixel;  // Calculate Y-coordinate for endstop in coordinate system, seen from origin.
+				posY := -originOffsetY / movesPerPixel;  // Calculate Y-coordinate for endstop in coordinate system, seen from origin.
 				
 				phase := SHARPEN;
 				sharpenStep := Z_UP_BEFORE_SHARPEN;

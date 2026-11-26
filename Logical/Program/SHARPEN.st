@@ -99,7 +99,7 @@ ACTION sharpenPen:
 			axis := X_AXIS;
 			
 			IF firstCycle THEN
-				moves := posX * stepsPerPixel - (sharpenerOffsetX - originOffsetX);
+				moves := posX * movesPerPixel - (sharpenerOffsetX - originOffsetX);
 				firstCycle := FALSE;
 			END_IF
 			
