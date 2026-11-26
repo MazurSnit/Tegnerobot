@@ -1,6 +1,6 @@
 (*----------   COMMON   ----------*)
 VAR
-	firstCycle : BOOL; (*Used to set moves for first cycle*)
+	firstCycle : BOOL := TRUE; (*Used to set moves for first cycle*)
 END_VAR
 (**)
 (*State machine*)
@@ -111,11 +111,21 @@ VAR CONSTANT
 	sharpenAfterRows : INT := 4; (*Full rows across the paper drawn before sharpening*)
 END_VAR
 VAR
-	timer : TON; (*Timer for sharpener*)
-	inSharpenerSteps : INT := 10; (*Amount of steps that the pencil will move up when hitting the endstop in the sharpener*)
+	timerBeforeStart : TON; (*Timer before starting the sharpener*)
+END_VAR
+VAR CONSTANT
+	beforeStartTime : TIME := T#4s; (*How long time before the sharpener turns on when moving into the sharpener*)
+END_VAR
+VAR
+	timerSharpen : TON; (*Timer for sharpener*)
 END_VAR
 VAR CONSTANT
 	sharpenTime : TIME := T#3s; (*How long the sharpener runs for*)
+END_VAR
+VAR
+	inSharpenerSteps : INT := 10; (*Amount of steps that the pencil will move up when hitting the endstop in the sharpener*)
+END_VAR
+VAR CONSTANT
 	paperSizeSteps : INT := 20000; (*Paper width in steps. 20.000 = 20 cm*)
 END_VAR
 (**)

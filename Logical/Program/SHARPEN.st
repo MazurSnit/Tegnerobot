@@ -30,7 +30,8 @@ ACTION sharpenPen:
 			(* When endstop is found, start searching X. *)
 			IF (NOT I_Endstop_X) THEN
 				moves := 0;
-				sharpenStep := X_TO_SHARPENER; 
+				sharpenStep := X_TO_SHARPENER;
+				firstCycle := TRUE;
 			END_IF
 			
 			
@@ -40,6 +41,7 @@ ACTION sharpenPen:
 			
 			IF firstCycle THEN
 				moves := sharpenerOffsetX;
+				firstCycle := FALSE;
 			END_IF
 			
 			(* When endstop is found, start going into the sharpener. *)
@@ -52,23 +54,29 @@ ACTION sharpenPen:
 		Z_INTO_SHARPENER:
 			axis := Z_AXIS;
 			moves := searchMoves;  // Add moves towards endstop untill found.
+			timerBeforeStart(IN := TRUE, PT := beforeStartTime);
 			
+			IF timerBeforeStart.Q THEN
+				Q_Enable_Sharpener := TRUE;
+			END_IF
+		
 			(* When endstop is engaged, start the sharpener and move to SHARPENING. *)
 			IF ( NOT I_Endstop_Pen ) THEN
 				moves := 0;
 				sharpenStep := SHARPENING;
+				timerBeforeStart(IN := FALSE);
 			END_IF
 
 		
-		(* Sharpen pen while timer is on. *)
+		(* Sharpen pen while timerSharpen is on. *)
 		SHARPENING:
 			Q_Enable_Sharpener := TRUE;
-			timer(IN := TRUE, PT := sharpenTime);
+			timerSharpen(IN := TRUE, PT := sharpenTime);
 			
 			(* When timer is done, initiate Z out of sharpener. *)
-			IF timer.Q THEN
+			IF timerSharpen.Q THEN
 				Q_Enable_Sharpener := FALSE;
-				timer(IN := FALSE);
+				timerSharpen(IN := FALSE);
 				sharpenStep := Z_OUT_OF_SHARPENER;
 			END_IF
 
@@ -82,6 +90,7 @@ ACTION sharpenPen:
 			IF (NOT I_Endstop_Z) THEN
 				moves := 0;
 				sharpenStep := RESUME_X;
+				firstCycle := TRUE;
 			END_IF
 	
 		
@@ -91,6 +100,7 @@ ACTION sharpenPen:
 			
 			IF firstCycle THEN
 				moves := posX * stepsPerPixel - (sharpenerOffsetX - originOffsetX);
+				firstCycle := FALSE;
 			END_IF
 			
 			(* When back at drawing, go to phase DRAW. *)
