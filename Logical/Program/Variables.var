@@ -1,4 +1,7 @@
 (*----------   COMMON   ----------*)
+VAR
+	firstCycle : BOOL; (*Used to set moves for first cycle*)
+END_VAR
 (**)
 (*State machine*)
 VAR

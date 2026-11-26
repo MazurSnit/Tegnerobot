@@ -34,6 +34,7 @@ TYPE
 	SHARPEN_STEP : 
 		( (*STEPS in SHARPEN phase*)
 		Z_UP_BEFORE_SHARPEN, (*Lift pen to Z-ENDSTOP to ensure no collision with the sharpener*)
+		X_TO_ENDSTOP, (*Move X to endstop, to reset the moves lost in Motors*)
 		X_TO_SHARPENER, (*Moving pen to above the sharpener*)
 		Z_INTO_SHARPENER, (*Moving pen into the sharpener until PEN-ENDSTOP is engaged*)
 		SHARPENING, (*Sharpening pen for sharpenTime*)
