@@ -40,7 +40,7 @@ ACTION parkPenAndShowDrawing:
 			IF moves = 0 THEN
 				finishStep := PARK_Y;
 				axis := Y_AXIS;
-				moves := (parkOffsetY - homeOffsetY) - posY * stepsPerPixel;
+				moves := (parkOffsetY - originOffsetY) - posY * stepsPerPixel;
 			END_IF
 			
 		(* Display the finished drawing. *)

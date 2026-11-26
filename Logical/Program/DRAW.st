@@ -23,35 +23,49 @@ ACTION drawCommand:
 					posY := posY, targetPosY := targetPosY, reset := TRUE);
 			
 			(* If current command index does not exeed commands received index, then read the command. *)
+			
+			(*
 			ELSIF cmdIndex <= cmdsReceived THEN
 				cmdString := cmdArray[cmdIndex];
 				cmdArray[cmdIndex] := '';
 				
-				(* Find the variables in the command. *)
+				 Find the variables in the command. 
 				penAction := LEFT(cmdString, 1);
 				commaPos  := FIND(cmdString, ',');
 				barPos    := FIND(cmdString, '|');
 
-				(* Target pos is defined with MID(string, length, start).
+				 Target pos is defined with MID(string, length, start).
 
 					X length: Comma pos -2 (Subtract action AND comma pos)
 					X start: 2 (After action)
 
 					Y length: Bar pos - comma pos - 1
-					Y start: Comma + 1      								*)
+					Y start: Comma + 1      								
 				targetPosX := STRING_TO_INT( MID(cmdString, commaPos - 2, 2) );
 				targetPosY := STRING_TO_INT( MID(cmdString, barPos - commaPos - 1, commaPos + 1) );
 				
 				cmdIndex := cmdIndex +1;
 				drawStep := Z_TO_TARGET;
 			
-			(* If current command index does exeed commands received index, then the drawing is done. *)
+			 IF current command index does exeed commands received index, THEN the drawing is done. 
 			ELSE
 				phase := FINISH;
 				finishStep := PARK_Z;
 						
 			END_IF
+			*)
+			
+			ELSIF cmdString <> '' THEN
+				penAction := LEFT(cmdString, 1);
+				commaPos  := FIND(cmdString, ',');
+				barPos    := FIND(cmdString, '|');
 
+ 								
+				targetPosX := STRING_TO_INT( MID(cmdString, commaPos - 2, 2) );
+				targetPosY := STRING_TO_INT( MID(cmdString, barPos - commaPos - 1, commaPos + 1) );				
+				drawStep := Z_TO_TARGET;
+			END_IF
+			
 		(* Move pen to Z-height. *)		
 		Z_TO_TARGET:
 			axis := Z_AXIS;
