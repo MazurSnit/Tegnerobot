@@ -100,7 +100,7 @@ END_VAR
 VAR CONSTANT
 	originOffsetX : INT := 7500; (*Steps from X-ENDSTOP to X = 0 (paper corner) (Usually 7500)*)
 	sharpenerOffsetX : INT := 910; (*Steps from X-ENDSTOP to above SHARPENER*)
-	originOffsetY : INT := 100; (*Steps from Y-ENDSTOP to Y=0 in coordinate system*)
+	originOffsetY : INT := 700; (*Steps from Y-ENDSTOP to Y=0 in coordinate system*)
 END_VAR
 (**)
 (*SHARPEN*)
@@ -140,6 +140,9 @@ END_VAR
 VAR CONSTANT
 	penSteps : INT := 300; (*Steps to move pen UP*)
 	penBackOff : INT := 0; (*Steps pen moves up before drawing*)
+END_VAR
+VAR
+	manualMode : BOOL := FALSE; (*If TRUE then you can write commands in watch window*)
 END_VAR
 (**)
 (*FINISH*)
