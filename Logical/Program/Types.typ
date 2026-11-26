@@ -51,7 +51,7 @@ TYPE
 	FINISH_STEP : 
 		( (*STEPS in FINISH phase*)
 		PARK_Z, (*Lift pen to Z-endstop*)
-		PARK_X, (*Find X-ENDSTOP and back off*)
+		PARK_X, (*Find X-ENDSTOP*)
 		PARK_Y, (*Move Y away from endstop to present drawing*)
 		PARKED (*Robot parked. No more action*)
 		);

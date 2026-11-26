@@ -65,9 +65,6 @@ VAR
 END_VAR
 (**)
 (*Endstop search*)
-VAR
-	isSearchingForEndstop : BOOL := TRUE; (*TRUE when moving towards ENDSTOP and has not yet hit*)
-END_VAR
 VAR CONSTANT
 	searchMoves : INT := 100; (*Set moves to find endstops. Sign decides direction: (-) TOWARD ENDSTOP, (+) AWAY FROM ENDSTOP*)
 END_VAR
@@ -121,11 +118,6 @@ VAR
 END_VAR
 VAR CONSTANT
 	sharpenTime : TIME := T#3s; (*How long the sharpener runs for*)
-END_VAR
-VAR
-	inSharpenerSteps : INT := 10; (*Amount of steps that the pencil will move up when hitting the endstop in the sharpener*)
-END_VAR
-VAR CONSTANT
 	paperSizeSteps : INT := 20000; (*Paper width in steps. 20.000 = 20 cm*)
 END_VAR
 (**)
