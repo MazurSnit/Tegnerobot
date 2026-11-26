@@ -14,38 +14,36 @@ ACTION parkPenAndShowDrawing:
 		(* Lift the pen to the Z-endstop to clear the sharpener. *)
 		PARK_Z:
 			axis := Z_AXIS;
-			
-			IF isSearchingForEndstop THEN
-				moves := -searchMoves;
-			END_IF
+			moves := -searchMoves;
 			
 			(* When the Z-endstop is reached, initiate X park. *)
 			IF (NOT I_Endstop_Z) THEN
-				finishStep := PARK_X;
-				axis := X_AXIS;
-				
-				(* Target = Sharpener seen from paper origo in steps, where '-' is closer to endstop.
-						  = sharpenerOffsetX - originOffsetX
-				   Current = Pen position seen from paper origo in steps
-						   = posX * stepsPerPixel
-				   moves = target - current															*)
-				moves := (sharpenerOffsetX - originOffsetX) - posX * stepsPerPixel;
+				moves := 0;
 				isPenUp := TRUE;
+				finishStep := PARK_X;
 			END_IF
-			
+						
 		(* Move the pen out of the way of the drawing. *)
 		PARK_X:
+			axis := X_AXIS;
+			moves := -searchMoves;
 			
-			(* If move is complete, then initiate Y park. *)
-			IF moves = 0 THEN
+			(* If endstop is engaged, then initiate Y park. *)
+			IF (NOT I_Endstop_X) THEN
+				moves := 0;
 				finishStep := PARK_Y;
-				axis := Y_AXIS;
-				moves := (parkOffsetY - homeOffsetY) - posY * stepsPerPixel;
+				firstCycle := TRUE;
 			END_IF
 			
 		(* Display the finished drawing. *)
 		PARK_Y:
-
+			axis := Y_AXIS;
+				
+			IF firstCycle THEN	
+				moves := (parkOffsetY - originOffsetY) - posY * movesPerPixel;
+				firstCycle := FALSE;
+			END_IF
+			
 			(* If move is complete, then initiate PARKED. *)
 			IF moves = 0 THEN
 				finishStep := PARKED;

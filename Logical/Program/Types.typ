@@ -34,6 +34,7 @@ TYPE
 	SHARPEN_STEP : 
 		( (*STEPS in SHARPEN phase*)
 		Z_UP_BEFORE_SHARPEN, (*Lift pen to Z-ENDSTOP to ensure no collision with the sharpener*)
+		X_TO_ENDSTOP, (*Move X to endstop, to reset the moves lost in Motors*)
 		X_TO_SHARPENER, (*Moving pen to above the sharpener*)
 		Z_INTO_SHARPENER, (*Moving pen into the sharpener until PEN-ENDSTOP is engaged*)
 		SHARPENING, (*Sharpening pen for sharpenTime*)
@@ -50,7 +51,7 @@ TYPE
 	FINISH_STEP : 
 		( (*STEPS in FINISH phase*)
 		PARK_Z, (*Lift pen to Z-endstop*)
-		PARK_X, (*Find X-ENDSTOP and back off*)
+		PARK_X, (*Find X-ENDSTOP*)
 		PARK_Y, (*Move Y away from endstop to present drawing*)
 		PARKED (*Robot parked. No more action*)
 		);

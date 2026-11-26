@@ -1,4 +1,7 @@
 (*----------   COMMON   ----------*)
+VAR
+	firstCycle : BOOL := TRUE; (*Used to set moves for first cycle*)
+END_VAR
 (**)
 (*State machine*)
 VAR
@@ -37,7 +40,7 @@ VAR
 	moves : INT := 0; (*Counter for steps left to move. Sign decides direction: '-' TOWARD ENDSTOP, '+' AWAY FROM ENDSTOP*)
 END_VAR
 VAR CONSTANT
-	stepsPerPixel : INT := 50; (*Steps per pixel*)
+	movesPerPixel : INT := 100; (*Moves per pixel*)
 END_VAR
 (**)
 (*Position*)
@@ -62,9 +65,6 @@ VAR
 END_VAR
 (**)
 (*Endstop search*)
-VAR
-	isSearchingForEndstop : BOOL := TRUE; (*TRUE when moving towards ENDSTOP and has not yet hit*)
-END_VAR
 VAR CONSTANT
 	searchMoves : INT := 100; (*Set moves to find endstops. Sign decides direction: (-) TOWARD ENDSTOP, (+) AWAY FROM ENDSTOP*)
 END_VAR
@@ -95,9 +95,9 @@ END_VAR
 (**)
 (*HOME*)
 VAR CONSTANT
-	originOffsetX : INT := 7500; (*Steps from X-ENDSTOP to X = 0 (paper corner)*)
+	originOffsetX : INT := 7500; (*Steps from X-ENDSTOP to X = 0 (paper corner) (Usually 7500)*)
 	sharpenerOffsetX : INT := 910; (*Steps from X-ENDSTOP to above SHARPENER*)
-	homeOffsetY : INT := 100; (*Steps from Y-ENDSTOP to Y=0 in coordinate system*)
+	originOffsetY : INT := 700; (*Steps from Y-ENDSTOP to Y=0 in coordinate system*)
 END_VAR
 (**)
 (*SHARPEN*)
@@ -108,8 +108,13 @@ VAR CONSTANT
 	sharpenAfterRows : INT := 4; (*Full rows across the paper drawn before sharpening*)
 END_VAR
 VAR
-	timer : TON; (*Timer for sharpener*)
-	inSharpenerSteps : INT := 10; (*Amount of steps that the pencil will move up when hitting the endstop in the sharpener*)
+	timerBeforeStart : TON; (*Timer before starting the sharpener*)
+END_VAR
+VAR CONSTANT
+	beforeStartTime : TIME := T#4s; (*How long time before the sharpener turns on when moving into the sharpener*)
+END_VAR
+VAR
+	timerSharpen : TON; (*Timer for sharpener*)
 END_VAR
 VAR CONSTANT
 	sharpenTime : TIME := T#3s; (*How long the sharpener runs for*)
@@ -127,6 +132,9 @@ END_VAR
 VAR CONSTANT
 	penSteps : INT := 300; (*Steps to move pen UP*)
 	penBackOff : INT := 0; (*Steps pen moves up before drawing*)
+END_VAR
+VAR
+	manualMode : BOOL := FALSE; (*If TRUE then you can write commands in watch window*)
 END_VAR
 (**)
 (*FINISH*)

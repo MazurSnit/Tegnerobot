@@ -10,62 +10,41 @@ ACTION homeAxis:
 	
 	CASE homeStep OF
 		
-		(* HOME the Z-axis. *)
 		HOME_Z:
 			axis := Z_AXIS;
+			moves := -searchMoves; // Add moves towards endstop untill found.
 			
-			(* Add moves towards endstop untill found. *)
-			IF isSearchingForEndstop THEN
-				moves := -searchMoves;
-			END_IF
-			
-			(* When endstop is found, start searching X. *)
+			(* When endstop is found, start homing X. *)
 			IF (NOT I_Endstop_Z) THEN
 				moves := 0;
 				homeStep := HOME_X;
 			END_IF
 
-		(* HOME the X-axis. *)
 		HOME_X:
 			axis := X_AXIS;
-
-			(* Add moves towards endstop untill found. *)
-			IF isSearchingForEndstop THEN
-				moves := -searchMoves;
-			END_IF
-
-			(* When endstop is found, stop searching and move to offset. 
-			   When move to offset is done, start searching Y.				*)
+			moves := -searchMoves; // Add moves towards endstop untill found.
+			
+			(* When endstop is found, start homing Y. *)
 			IF (NOT I_Endstop_X) THEN
-				isSearchingForEndstop := FALSE;
-				moves := originOffsetX;
-			ELSIF (NOT isSearchingForEndstop) AND (moves = 0) THEN
-				isSearchingForEndstop := TRUE;
+				moves := 0;
+				posX := -originOffsetX / movesPerPixel;  // Calculate X-coordinate for endstop in coordinate system, seen from origin.
+				
 				homeStep := HOME_Y;
-				posX := 0;
-			END_IF
-
-		(* HOME the Y-axis. *)
+			END_IF				
+		
 		HOME_Y:
 			axis := Y_AXIS;
+			moves := -searchMoves;  // Add moves towards endstop untill found.
 
-			(* Add moves towards endstop untill found. *)
-			IF isSearchingForEndstop THEN
-				moves := -searchMoves;
-			END_IF
-
-			(* When endstop is found, stop searching and move to offset. 
-			   When move to offset is done, go to phase SHARPEN. *)
+			(* When endstop is found, start phase SHARPEN. *)
 			IF (NOT I_Endstop_Y) THEN
-				isSearchingForEndstop := FALSE;
-				moves := homeOffsetY;
-			ELSIF ((NOT isSearchingForEndstop) AND (moves = 0) ) THEN
-				posY := 0;
-				isSearchingForEndstop := TRUE;
+				moves := 0;
+				posY := -originOffsetY / movesPerPixel;  // Calculate Y-coordinate for endstop in coordinate system, seen from origin.
+				
 				phase := SHARPEN;
 				sharpenStep := Z_UP_BEFORE_SHARPEN;
 			END_IF
-
+			
 	END_CASE
 	
 	

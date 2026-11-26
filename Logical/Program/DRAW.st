@@ -20,95 +20,102 @@ ACTION drawCommand:
 				sharpenStep := Z_UP_BEFORE_SHARPEN;
 				
 				drawnPixelCounter(posX := posX, targetPosX := targetPosX, 
-					posY := posY, targetPosY := targetPosY, reset := TRUE);
+								  posY := posY, targetPosY := targetPosY, reset := TRUE);
 			
-			(* If current command index does not exeed commands received index, then read the command. *)
-			ELSIF cmdIndex <= cmdsReceived THEN
-				cmdString := cmdArray[cmdIndex];
-				cmdArray[cmdIndex] := '';
-				
-				(* Find the variables in the command. *)
+			ELSIF ( cmdString <> '' ) THEN (* Find the variables in the command. *)
 				penAction := LEFT(cmdString, 1);
 				commaPos  := FIND(cmdString, ',');
 				barPos    := FIND(cmdString, '|');
 
 				(* Target pos is defined with MID(string, length, start).
 
-					X length: Comma pos -2 (Subtract action AND comma pos)
-					X start: 2 (After action)
-
-					Y length: Bar pos - comma pos - 1
-					Y start: Comma + 1      								*)
-				targetPosX := STRING_TO_INT( MID(cmdString, commaPos - 2, 2) );
-				targetPosY := STRING_TO_INT( MID(cmdString, barPos - commaPos - 1, commaPos + 1) );
+					X start position: 2 (After action)
+					X length: Comma position -2 (Subtract action and comma character)
+					
+					Y start position: Comma + 1
+					Y length: Bar pos - (comma pos + 1) (Subtract comma +1 as the start)						*)
 				
-				cmdIndex := cmdIndex +1;
+				targetPosX := STRING_TO_INT( MID(cmdString, commaPos -2, 2) );
+				targetPosY := STRING_TO_INT( MID(cmdString, barPos - (commaPos +1), commaPos +1) );
+				
+				cmdString := '';
 				drawStep := Z_TO_TARGET;
-			
-			(* If current command index does exeed commands received index, then the drawing is done. *)
-			ELSE
+				
+			ELSIF manualMode THEN (* Manual mode: Wait for command. *)
+				;
+				
+			ELSIF cmdIndex <= cmdsReceived THEN (* TCP mode: More commands in cmdArray. Load the next one. *)
+				cmdString := cmdArray[cmdIndex];
+				cmdArray[cmdIndex] := '';
+				cmdIndex := cmdIndex +1;
+				
+			ELSE (* TCP mode: all received commands are drawn. The drawing is done. *)
 				phase := FINISH;
-				finishStep := PARK_Z;
-						
+				finishStep := PARK_Z;		
 			END_IF
-
+				
+			
 		(* Move pen to Z-height. *)		
 		Z_TO_TARGET:
 			axis := Z_AXIS;
 
 			(* If action is D and pen is up, move until endstop is engaged. When found lift slightly or do nothing. *)
-			IF (penAction = 'D') AND isPenUp THEN
-
-				IF isSearchingForEndstop THEN
-					moves := searchMoves;
-				END_IF
-				
+			IF ( penAction = 'D' ) AND isPenUp THEN
+				moves := searchMoves;
+			
 				IF ( NOT I_Endstop_Pen ) THEN
-					isSearchingForEndstop := FALSE;
 					moves := -penBackOff;
 					isPenUp := FALSE;
 				END_IF	
 				
 			(* If action is U and pen is down, lift the pen up. *)
-			ELSIF (penAction = 'U') AND NOT isPenUp THEN
+			ELSIF ( penAction = 'U' ) AND NOT isPenUp THEN
 				moves := -penSteps;
 				isPenUp := TRUE;
 			END_IF
 
 			(* If movement is done, initiate X movement. Count pixels if pen is drawing. *)
-			IF (moves = 0) THEN
+			IF moves = 0 THEN
 				drawStep := X_TO_TARGET;
-
+				firstCycle := TRUE;
+				
 				IF (NOT isPenUp) THEN
-					drawnPixelCounter(posX := posX, targetPosX := targetPosX, posY := posY, targetPosY := targetPosY, reset := FALSE, pixelLimit := sharpenAfterRows * (paperSizeSteps / stepsPerPixel));
-							
+					drawnPixelCounter(posX := posX, targetPosX := targetPosX, posY := posY, targetPosY := targetPosY, 
+									  reset := FALSE, pixelLimit := sharpenAfterRows * (paperSizeSteps / movesPerPixel));
 				END_IF
-						
-				isSearchingForEndstop := TRUE;
-				moves := (targetPosX - posX) * stepsPerPixel;
-				posX := targetPosX;
-				axis := X_AXIS;	
-							
+				
 			END_IF
 
 		(* Move pen to X target. *)
 		X_TO_TARGET:
+			axis := X_AXIS;	
 			
+			IF firstCycle THEN
+				moves := (targetPosX - posX) * movesPerPixel;
+				posX := targetPosX;
+				firstCycle := FALSE;
+			END_IF
+						
 			(* If move is complete, initiate Y movement. *)
-			IF (moves = 0) THEN
+			IF moves = 0 THEN
 				drawStep := Y_TO_TARGET;
-
-				moves := (targetPosY - posY) * stepsPerPixel;
-				posY := targetPosY;
-				axis := Y_AXIS;
+				firstCycle := TRUE;
 			END_IF
 
 		(* Move pen to Y target. *)
 		Y_TO_TARGET:
+			axis := Y_AXIS;
+			
+			IF firstCycle THEN
+				moves := (targetPosY - posY) * movesPerPixel;
+				posY := targetPosY;
+				firstCycle := FALSE;
+			END_IF
 			
 			(* If move is complete, read another command. *)
-			IF (moves = 0) THEN
+			IF moves = 0 THEN
 				drawStep := READ_CMD;
+				firstCycle := TRUE;
 			END_IF
 	END_CASE
 
