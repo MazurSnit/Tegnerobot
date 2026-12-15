@@ -5,7 +5,7 @@ ACTION runTcpServer:
 	(* ---TCP Talking to java--- *)
 	(* Java calls the PLC and then they take turns going back and forth.
 		Every command gets its own index in cmdArray.
-		READ_CMD takes them out again and draws them and then after DONE| it hangs up. *)
+		After DONE| the PLC hangs up and READ_CMD takes the commands out again and draws them. *)
 	CASE (tcpState) OF
 		
 		(* Open port 12345 *)
